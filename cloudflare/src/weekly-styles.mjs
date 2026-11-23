@@ -1,5 +1,68 @@
 // Cover, performance and closing layouts use the same palette and the same editable layer IDs.
 export const weeklyStyles={
+  'ink-poster':{
+    paper:'#F9F1E1',ink:'#332A25',headline:'#912820',accent:'#D74A32',grain:70,motifName:'활판의 잉크 자국',
+    cover:{
+      motif:{x:742,y:235,width:444,height:650},
+      subtitle:{x:66,y:55,width:550,fontSize:25,family:'sans'},
+      handle:{x:1012,y:54,fontSize:25},topRule:{x:66,y:133,width:946,height:3},
+      title:{x:62,y:182,width:875,fontSize:155,leading:1.03},
+      bottomRule:{x:66,y:1010,width:946,height:3},
+      count:{x:69,y:1046,width:750,fontSize:26,family:'sans'},
+      date:{x:60,y:1105,width:954,fontSize:84}
+    },
+    performance:{titleFamily:'serif',ruleHeight:3},
+    closing:{
+      motif:{x:730,y:284,width:480,height:695},
+      profilePhoto:{x:68,y:84,width:151,height:151},
+      handle:{x:247,y:132,width:690,fontSize:32},
+      closingTitle:{x:63,y:377,width:800,fontSize:116,leading:1.08},
+      bottomRule:{x:67,y:1010,width:945,height:3},
+      closingCopy:{x:66,y:1060,width:928,fontSize:32}
+    }
+  },
+  'spotlight-stage':{
+    paper:'#17223B',ink:'#F1E7D5',headline:'#FFF3CF',accent:'#EDBB71',grain:37,motifName:'조명 빛줄기',
+    cover:{
+      motif:{x:497,y:155,width:502,height:790},
+      subtitle:{x:69,y:54,width:550,fontSize:25,family:'sans'},
+      handle:{x:1010,y:54,fontSize:25},topRule:{x:69,y:127,width:941,height:2},
+      title:{x:65,y:350,width:715,fontSize:119,leading:1.04},
+      bottomRule:{x:69,y:1026,width:942,height:2},
+      date:{x:64,y:1072,width:890,fontSize:68},
+      count:{x:69,y:1217,width:590,fontSize:25,family:'sans'}
+    },
+    performance:{titleFamily:'serif',ruleHeight:2},
+    closing:{
+      motif:{x:480,y:182,width:540,height:800},
+      profilePhoto:{x:72,y:78,width:138,height:138},
+      handle:{x:239,y:117,width:720,fontSize:33},
+      closingTitle:{x:64,y:500,width:885,fontSize:97,leading:1.08},
+      bottomRule:{x:71,y:1026,width:938,height:2},
+      closingCopy:{x:70,y:1078,width:928,fontSize:32}
+    }
+  },
+  'mint-ticket':{
+    paper:'#DAEAD5',ink:'#183D32',headline:'#104B3C',accent:'#448370',grain:63,motifName:'입장권 절취선',
+    cover:{
+      motif:{x:31,y:30,width:1018,height:1290},
+      subtitle:{x:99,y:101,width:530,fontSize:24,family:'sans'},
+      handle:{x:981,y:101,fontSize:24},topRule:{x:99,y:182,width:882,height:2},
+      title:{x:540,y:242,width:836,fontSize:133,leading:1.08,align:'center'},
+      bottomRule:{x:466,y:878,width:148,height:4},
+      date:{x:540,y:1047,width:852,fontSize:69,align:'center'},
+      count:{x:540,y:1191,width:730,fontSize:26,align:'center',family:'sans'}
+    },
+    performance:{titleFamily:'serif',ruleHeight:2},
+    closing:{
+      motif:{x:31,y:30,width:1018,height:1290},
+      profilePhoto:{x:460,y:132,width:160,height:160},
+      handle:{x:540,y:320,width:785,fontSize:31,align:'center'},
+      closingTitle:{x:540,y:493,width:864,fontSize:99,align:'center'},
+      bottomRule:{x:466,y:878,width:148,height:4},
+      closingCopy:{x:540,y:1073,width:824,fontSize:32,align:'center'}
+    }
+  },
   'blue-score':{
     paper:'#183CA5',ink:'#F5F4DE',headline:'#FFF9E9',accent:'#9DD7F4',grain:48,motifName:'악보 선화',
     cover:{
@@ -66,8 +129,41 @@ export const weeklyStyles={
     }
   }
 };
-// An engraved ribbon, a lamp-lined proscenium, and a two-ink botanical print.
 export const weeklyMotifs={
+  'ink-poster':{
+    width:360,height:520,
+    paths:[
+      // Offset impressions of the curved face of a type roller.
+      {d:'M354 5C212 15 83 115 36 261C5 359 24 455 74 518H153C84 441 73 346 103 259C143 144 245 58 359 37Z',fill:'accent'},
+      {d:'M357 49C233 75 143 155 110 273C84 369 103 456 171 518H202C128 444 112 356 137 275C167 170 249 91 357 62Z',fill:'accent',opacity:.83},
+      {d:'M355 78C257 104 183 176 151 271C124 351 139 445 220 517M355 91C262 120 195 186 165 274C139 352 158 445 236 516M354 106C268 132 207 198 181 278C158 355 174 441 252 514',stroke:'accent',strokeWidth:3},
+      {d:'M162 77L224 40M116 130L156 93M64 222L86 182M31 334L34 306M38 416L49 448',stroke:'#B73428',strokeWidth:3,opacity:.69}
+    ]
+  },
+  'spotlight-stage':{
+    width:500,height:790,
+    paths:[
+      // Overlapping translucent cones and a shallow ellipse leave the stage floor visible.
+      {d:'M416 64L39 687Q196 763 443 687L455 76Z',fill:'accent',opacity:.11},
+      {d:'M428 68L103 691Q246 738 373 691L451 75Z',fill:'accent',opacity:.14},
+      {d:'M438 72L184 697Q256 718 300 696L449 75Z',fill:'accent',opacity:.22},
+      {d:'M39 687L415 64M443 687L456 76M99 691L429 69M368 690L452 77',stroke:'accent',strokeWidth:1.6,opacity:.64},
+      {d:'M33 686C35 655 128 641 241 641S446 655 448 686C447 713 357 734 241 734S35 714 33 686Z',stroke:'accent',strokeWidth:2},
+      {d:'M85 686C86 672 156 658 241 658S398 671 398 686S328 714 241 714S85 701 85 686Z',fill:'accent',opacity:.26},
+      {d:'M415 57L431 16L467 30L451 71Z',fill:'accent'},
+      {d:'M407 60L455 79M430 8L472 24M42 753H443M138 767H347',stroke:'accent',strokeWidth:2}
+    ]
+  },
+  'mint-ticket':{
+    width:1000,height:1260,
+    paths:[
+      // The shaped edge and inset keyline share a cutout at the ticket stub.
+      {d:'M30 7H970Q971 28 994 29V884Q956 885 956 913Q956 941 994 942V1230Q973 1231 970 1252H30Q28 1232 6 1230V942Q44 940 44 913Q44 885 6 884V29Q28 28 30 7Z',stroke:'accent',strokeWidth:8},
+      {d:'M46 22H954Q962 39 978 44V870Q941 879 941 913Q941 947 978 956V1216Q962 1221 954 1237H46Q39 1221 22 1216V956Q59 948 59 913Q59 878 22 870V44Q39 39 46 22Z',stroke:'accent',strokeWidth:1.7},
+      {d:Array.from({length:46},(_,i)=>`M${65+i*19} 913h9`).join(' '),stroke:'accent',strokeWidth:2.4},
+      {d:'M76 66H114M76 66V104M924 66H886M924 66V104M76 1191V1161M76 1191H114M924 1191V1161M924 1191H886',stroke:'accent',strokeWidth:2.7}
+    ]
+  },
   'blue-score':{
     width:600,height:680,
     paths:Array.from({length:42},(_,i)=>{

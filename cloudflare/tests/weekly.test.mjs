@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {weeklyStyles} from '../src/weekly-styles.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
@@ -60,7 +61,7 @@ test('persistent library, conflict control, immutable carousel, concurrent publi
   for(const template of ['invalid',['blue-score']])assert.equal((await call('draft',{id:d.id,data:JSON.stringify({...draftInput,version:d.version,template})})).status,400);
   assert.equal((await call('draft',{id:crypto.randomUUID(),data:JSON.stringify({...draftInput,template:'poster-news'})})).status,400);
   assert.equal((await call('draft',{id:d.id,data:JSON.stringify({...draftInput,version:d.version,template:'poster-news'})})).status,400);
-  const editableTemplates=['paper-editorial','blue-score','stage-marquee','matinee-program'];
+  const editableTemplates=['paper-editorial',...Object.keys(weeklyStyles)];
   for(const template of ['editorial','midnight','ticket','gallery',...editableTemplates]){
     const title=draftInput.title;
     d=(await ok('draft',{id:d.id,data:JSON.stringify({...draftInput,title,version:d.version,template})})).draft;

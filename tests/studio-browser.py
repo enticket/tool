@@ -16,6 +16,7 @@ poster.save(out,'JPEG');poster_bytes=out.getvalue()
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'))
  page=browser.new_page(viewport={'width':1440,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
+ page.clock.set_fixed_time('2026-11-16T12:00:00+09:00')
  accept_app_messages(page)
  install_library_routes(page)
  db={'performances':[],'drafts':[]};assets={};images=[];state={'logged':False,'publishes':0}
@@ -93,7 +94,7 @@ with sync_playwright() as p:
  expect(page.locator('#wkPreviews img')).to_have_count(3,timeout=30000)
  covers=set()
  thumbnails=set()
- for template in ['blue-score','stage-marquee','matinee-program']:
+ for template in ['blue-score','stage-marquee','matinee-program','ink-poster','spotlight-stage','mint-ticket']:
   pane('templates')
   choice=page.locator(f'#wkFeaturedTemplate [data-template="{template}"]')
   expect(choice.locator('img[src]')).to_have_count(1,timeout=30000)
@@ -128,7 +129,7 @@ with sync_playwright() as p:
  page.locator('#wkSave').click()
  expect(page.locator('#wkStatus')).to_contain_text('저장했습니다',timeout=30000)
  sample=db['drafts'][0]
- assert sample['template']=='matinee-program'
+ assert sample['template']=='mint-ticket'
  assert sample['design']['layers']['motif']['opacity']==83
  assert sample['design']['pages']['performance:studio-performance']['layers']['poster']['x']==72
  page.reload(wait_until='networkidle')
@@ -136,7 +137,7 @@ with sync_playwright() as p:
  page.locator('[data-ig-view="weekly"]').click()
  page.locator('#wkDraftList').select_option(sample['id'])
  expect(page.locator('#wkPreviews img')).to_have_count(3,timeout=30000)
- expect(page.locator('#wkTemplates [data-template="matinee-program"]')).to_have_attribute('aria-pressed','true')
+ expect(page.locator('#wkTemplates [data-template="mint-ticket"]')).to_have_attribute('aria-pressed','true')
  page.locator('#wkFilmstrip button').first.click()
  layer('title')
  expect(page.locator('#wkLayerX')).to_have_value('80')

@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {weeklyStyles} from '../src/weekly-styles.mjs';
 import assert from 'node:assert/strict';
 import {normalizeDesign,coverScene,coverSvg,PT,weekLabel,weeklyScheduleText,refreshWeeklySchedules,textRows,
   upgradeDesign,pageScene,pageKey,hitLayer,layerBounds,PROFILE_PHOTO,DEFAULT_CLOSING_COPY,refreshClosingCopy} from '../src/weekly-design.mjs';
@@ -266,7 +267,7 @@ test('featured templates have distinct covers and keep the weekly lineup on the 
   const images=Object.fromEntries(cards.map(c=>[c.assetId,{width:700,height:1000}]));
   const draft={title:'공연이\n있는\n일주일.',subtitle:'11월 셋째 주 · 인천',closing:'엔티켓을 팔로우해 주세요.\nenticket.com',week:'2026-11-16',weekEnd:'2026-11-22',cards};
   const coverLayouts=new Set();
-  for(const template of ['paper-editorial','blue-score','stage-marquee','matinee-program']){
+  for(const template of ['paper-editorial',...Object.keys(weeklyStyles)]){
     const scene=index=>pageScene({...draft,template},index,undefined,images);
     const cover=scene(0),closing=scene(cards.length+1);
     coverLayouts.add(JSON.stringify(cover.filter(l=>l.visible).map(l=>[l.id,l.type,l.x,l.y,l.width,l.height,l.fontSize])));
@@ -285,7 +286,7 @@ test('featured templates have distinct covers and keep the weekly lineup on the 
       assert.deepEqual(detail.filter(l=>l.id.startsWith('nextPoster')).reverse().map(l=>l.assetId),({1:[1],4:[4,2],8:[6]})[index].map(i=>cards[i].assetId));
     }
   }
-  assert.equal(coverLayouts.size,4);
+  assert.equal(coverLayouts.size,1+Object.keys(weeklyStyles).length);
 });
 test('weekly dates include the weekday, distinguish noon and midnight, and retain every session',()=>{
   const schedule=weeklyScheduleText([
