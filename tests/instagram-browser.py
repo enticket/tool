@@ -46,7 +46,8 @@ with sync_playwright() as p:
         if path == 'instagram/caption':
             assert fields['file'].startswith(b'\xff\xd8')
             if state['caption_error']:
-                route.fulfill(status=429,json={'error':'caption_rate_limited'}); return
+                status, code = state['caption_error']
+                route.fulfill(status=status,json={'error':code}); return
             route.fulfill(json={'ok':True,'caption':'🎭 자동 공연\n📞 문의 | [문의 연락처]','missing':['inquiry'],'fields':{'title':'자동 공연','tags':'#엔티켓'}}); return
         if path == 'instagram/prepare':
             assert fields['file'].startswith(b'\xff\xd8')
@@ -112,11 +113,15 @@ with sync_playwright() as p:
     expect(page.locator('#igMissing_inquiry')).to_be_visible()
     expect(page.locator('#igCaptionPreview')).to_contain_text('자동 공연')
     assert state['publish_count']==0
-    state['caption_error']=True
-    page.locator('#igAutoCaption').click()
-    expect(page.locator('#igStatus')).to_contain_text('사용 한도')
-    expect(page.locator('#igField_title')).to_have_value('자동 공연')
-    expect(page.locator('#igMissing_inquiry')).to_be_visible()
+    for status, code, message in [(429,'caption_rate_limited','사용 한도'),
+                                  (503,'caption_verification_required','프로젝트의 인증'),
+                                  (503,'caption_service_busy','일시적으로')]:
+        state['caption_error'] = (status, code)
+        page.locator('#igAutoCaption').click()
+        expect(page.locator('#igStatus')).to_contain_text(message)
+        expect(page.locator('#igField_title')).to_have_value('자동 공연')
+        expect(page.locator('#igMissing_inquiry')).to_be_visible()
+        assert state['publish_count'] == 0
     state['caption_error']=False
     page.locator('#igField_schedules').fill('2026.11.20.(금) 오후 7시\n2026.11.21.(토) 오후 3시')
     page.locator('#igField_tags').fill('#하나 #둘 #셋 #넷 #다섯 #여섯')
