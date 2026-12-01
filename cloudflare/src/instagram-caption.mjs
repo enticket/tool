@@ -44,26 +44,52 @@ export function formatCaption(data) {
   if(caption.length>2200) throw new InstagramError('caption_invalid_response',502);
   return {caption,missing,fields:{...f,schedules:dates,tags:tags.map(t=>'#'+t).join(' ')}};
 }
+async function providerError(res) {
+  if (res.status === 429) return new InstagramError('caption_rate_limited', 429);
+  if (res.status === 503) return new InstagramError('caption_service_busy', 503);
+  if (res.status === 504) return new InstagramError('caption_timeout', 504);
+  if (res.status === 404) return new InstagramError('caption_model_unavailable', 503);
+  if (res.status === 401) return new InstagramError('caption_access_denied', 503);
+  if (res.status === 400 || res.status === 403) {
+    // Match Google's machine-readable reasons. Its message can contain project details.
+    const body = await res.json().catch(() => null);
+    const details = body?.error?.details;
+    const reasons = Array.isArray(details) ? details.map(item => item?.reason) : [];
+    if (res.status === 403 && reasons.includes('FREE_TIER_VERIFICATION_REQUIRED'))
+      return new InstagramError('caption_verification_required', 503);
+    if (res.status === 403 || reasons.includes('API_KEY_INVALID'))
+      return new InstagramError('caption_access_denied', 503);
+    return new InstagramError('caption_request_rejected', 502);
+  }
+  return new InstagramError('caption_unavailable', 502);
+}
+
 export async function generateCaption(env,file) {
   if(!env.GEMINI_API_KEY) throw new InstagramError('caption_not_configured',503);
   if(!(file instanceof Blob) || file.type!=='image/jpeg' || !file.size || file.size>4*1024*1024) throw new InstagramError('caption_invalid_image',400);
   const bytes=new Uint8Array(await file.arrayBuffer());
   if(bytes[0]!==255 || bytes[1]!==216 || bytes[2]!==255) throw new InstagramError('caption_invalid_image',400);
   let binary=''; for(let i=0;i<bytes.length;i+=8192) binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  const signal = AbortSignal.timeout(45000);
   let res;
   try {
     res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
-      method:'POST',redirect:'manual',signal:AbortSignal.timeout(45000),
+      method:'POST',redirect:'manual',signal,
       headers:{'Content-Type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},
       body:JSON.stringify({systemInstruction:{parts:[{text:instruction}]},contents:[{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:btoa(binary)}}]}],
         generationConfig:{temperature:0,maxOutputTokens:2500,responseMimeType:'application/json',responseSchema:schema}}),
     });
-  } catch { throw new InstagramError('caption_unavailable',502); }
-  if(res.status===429) throw new InstagramError('caption_rate_limited',429);
-  if(!res.ok) throw new InstagramError('caption_unavailable',502);
+  } catch (error) {
+    if (signal.aborted || error?.name === 'TimeoutError') throw new InstagramError('caption_timeout',504);
+    throw new InstagramError('caption_unavailable',502);
+  }
+  if(!res.ok) throw await providerError(res);
   try {
     const body=await res.json(), candidate=body.candidates?.[0];
     if(candidate?.finishReason!=='STOP') throw new Error();
     return formatCaption(JSON.parse(candidate.content.parts.filter(p=>!p.thought).map(p=>p.text||'').join('')));
-  } catch { throw new InstagramError('caption_invalid_response',502); }
+  } catch (error) {
+    if (signal.aborted || error?.name === 'TimeoutError') throw new InstagramError('caption_timeout',504);
+    throw new InstagramError('caption_invalid_response',502);
+  }
 }
