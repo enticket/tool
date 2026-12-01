@@ -108,8 +108,10 @@ with sync_playwright() as p:
     expect(page.locator('#igField_inquiry')).to_be_hidden()
     page.locator('#igCaptionDetails summary').click()
     expect(page.locator('#igField_inquiry')).to_be_visible()
+    image_before_caption = page.locator('#igPreview').get_attribute('src')
     page.locator('#igAutoCaption').click()
     expect(page.locator('#igField_title')).to_have_value('자동 공연')
+    assert page.locator('#igPreview').get_attribute('src') == image_before_caption
     expect(page.locator('#igMissing_inquiry')).to_be_visible()
     expect(page.locator('#igCaptionPreview')).to_contain_text('자동 공연')
     assert state['publish_count']==0
@@ -118,7 +120,7 @@ with sync_playwright() as p:
                                   (503,'caption_service_busy','일시적으로')]:
         state['caption_error'] = (status, code)
         page.locator('#igAutoCaption').click()
-        expect(page.locator('#igStatus')).to_contain_text(message)
+        expect(page.locator('#igCaptionStatus')).to_contain_text(message)
         expect(page.locator('#igField_title')).to_have_value('자동 공연')
         expect(page.locator('#igMissing_inquiry')).to_be_visible()
         assert state['publish_count'] == 0
@@ -132,6 +134,15 @@ with sync_playwright() as p:
     page.locator('#igField_title').fill('지울 문구')
     page.get_by_text('이미지 조절',exact=True).click()
     page.get_by_text('크기·위치 조절',exact=True).click()
+    desktop_viewport = page.viewport_size
+    for width in (320, 390):
+        page.set_viewport_size({'width': width, 'height': 740})
+        expect(page.locator('#igAdjustmentPreview')).to_be_visible()
+        assert page.locator('#igAdjustmentPreview').get_attribute('src') == image_before_caption
+        assert page.locator('#igZoom').bounding_box()['height'] >= 44
+        assert page.locator('#igField_title').evaluate('(e) => getComputedStyle(e).fontSize') == '16px'
+    page.set_viewport_size(desktop_viewport)
+    expect(page.locator('#igAdjustmentPreview')).to_be_hidden()
     page.locator('#igZoom').fill('50')
     page.locator('#igReset').click()
     expect_reset()

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="nav-mobile-collapsed">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -330,7 +330,7 @@ b, strong, th, h2, h3, h4 { font-weight: var(--font-weight-700); }
 #navToggle { display:flex; align-items:center; justify-content:center; width:30px; height:32px; flex:none; padding:0; border:0; border-radius:6px; background:transparent; color:var(--txt-black-dark); cursor:pointer; }
 #navToggle:hover { background:var(--color-fill-accent); color:var(--color-text-accent); }
 #navToggle:focus-visible { outline:2px solid var(--color-text-accent); outline-offset:2px; }
-.auth-icon { display:none; }
+.auth-icon, .nav-mobile-icon { display:none; }
 @media(min-width:861px) {
   body { transition:grid-template-columns .22s ease; }
   .nav-collapsed body { grid-template-columns:72px minmax(0,1fr); }
@@ -1016,6 +1016,7 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   gap: var(--spacing-8); align-items: center; margin-bottom: var(--spacing-8);
 }
 .etc-row2 .el { font-size: var(--font-size-13); color: var(--txt-black-darker); }
+.etc-row2 label span { display: none; }
 .etc-row2 input { text-align: right; }
 /* ── 정산서: 생성 바 ── */
 .st-gen {
@@ -1090,40 +1091,55 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   background: var(--bg-grey-light);
   padding: var(--spacing-10);
 }
-.prev-scale { transform-origin: top left; }
 #panel-oseal .fname { word-break: break-all; }
 /* ── 반응형 (앱 레이어 몫 — 시스템은 브레이크포인트를 발행하지 않는다) ── */
 /* 좁은 화면에서는 GNB가 상단 가로 바로 접힌다 */
 @media (max-width: 860px) {
+  html { scroll-padding-top: 60px; }
   body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .gnb {
-    height: auto; flex-direction: row; align-items: center; flex-wrap: wrap;
-    gap: var(--spacing-12);
-    padding: var(--spacing-8) var(--spacing-16);
-    border-right: none;
-    border-bottom: 1px solid var(--color-border-neutral);
+    height: auto; flex-direction: row; align-items: center; gap: var(--spacing-8);
+    padding: 4px var(--spacing-12);
+    border-right: none; border-bottom: 1px solid var(--color-border-neutral);
+    z-index: var(--layer-z-index-overlay);
   }
-  .gnb-brand { padding: 0; }
-  .section-label { display: none; }
-  /* flex-basis 100%로 줄을 넘긴다 (flex:1만으로는 wrap되지 않음) */
+  .gnb-head { gap: var(--spacing-4); }
+  #navToggle { order:-1; width:44px; height:44px; color:var(--color-text-accent); }
+  #navToggle[aria-expanded="true"] { background:var(--color-fill-accent); }
+  #navToggle .nav-desktop-icon, .section-label { display:none; }
+  #navToggle .nav-mobile-icon { display:block; }
   .tabs {
-    order: 3; flex: 1 0 100%; min-height: 0;
-    flex-direction: row; flex-wrap: wrap; gap: var(--spacing-4);
-    overflow: visible;
-    padding-bottom: var(--spacing-4);
+    position:absolute; inset:100% 0 auto;
+    max-height:calc(100dvh - 64px); overflow-y:auto; overscroll-behavior:contain;
+    background:var(--bg-gnb); padding:8px 12px 12px;
+    border-bottom:1px solid var(--color-border-neutral); box-shadow:var(--elevation-2);
   }
-  .tab { width: auto; }
+  .tab, #mainNav .ig-subtab { min-height:44px; }
+  .tabs .submenu-items { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .gauth {
-    margin: 0 0 0 auto; padding-top: 0; height:30px;
-    border-top: none; flex-wrap: nowrap;
+    flex:1 1 0; min-width:0; margin:0 0 0 auto; padding:0; height:auto;
+    justify-content:flex-end; align-content:center; gap:4px; border:0; flex-wrap:nowrap;
   }
-  .gauth .guser { flex: none; max-width: 180px; }
+  .gauth .gbtn { min-height:44px; }
+  .gauth .guser { flex:0 1 auto; }
   .wrap { padding: var(--spacing-20) var(--spacing-16) var(--spacing-32); }
 }
 @media (max-width: 720px) {
   .cols, .channels { flex-direction: column; }
   .supp-grid2 { grid-template-columns: 1fr; }
-  .etc-row2 { grid-template-columns: 1fr 1fr; }
+  .etc-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--spacing-16); }
+  .etc-row2 .el { grid-column: 1 / -1; }
+  .etc-row2 label span { display: block; margin-bottom: 4px; font-size: var(--font-size-12); color: var(--txt-black-darker); }
+  :where(#panel-excel, #panel-sms, #panel-settlement, #panel-oseal, #panel-poster) {
+    --b-form-field-size: 44px;
+  }
+  :where(#panel-excel, #panel-sms, #panel-settlement, #panel-oseal, #panel-poster) :is(.btn.sm, .dl, .node-del, .rm, .ch-eye, .toggle, .merge-item, .price-mode) { min-height: 44px; }
+  :where(#panel-excel, #panel-sms, #panel-settlement, #panel-poster) :is(.node-del, .rm, .ch-eye) { min-width: 44px; justify-content: center; }
+  .ch-drop.loaded .rm { flex: none; }
+  .ch-drop.loaded { padding-block: 0; }
+  #panel-settlement :is(input[type=text], input[type=email], input[type=number], select) { font-size: 16px; min-width: 0; }
+  .map-row select { min-height: 44px; }
+  .btn-row .fname { min-width: 0; overflow-wrap: anywhere; }
 }
 /* 인스타그램 — 기존 카드·입력 필드·상태 색상 토큰 공유 */
 .ig-account { padding:var(--spacing-12) var(--spacing-16); display:flex; align-items:center; gap:var(--spacing-12); }
@@ -1184,10 +1200,10 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 #igReviewAccount { font-weight:var(--font-weight-700); margin-bottom:var(--spacing-8); }
 .ig-confirm { display:flex; align-items:flex-start; gap:var(--spacing-8); padding:var(--spacing-12); margin:var(--spacing-16) 0; background:var(--color-fill-accent); border-radius:var(--radius-8); font-size:var(--font-size-13); cursor:pointer; }
 .ig-confirm input { margin-top:3px; accent-color:var(--color-bg-accent); }
-#igStatus { white-space:pre-wrap; overflow-wrap:anywhere; padding:var(--spacing-12) var(--spacing-16); margin-top:var(--spacing-16); border-radius:var(--radius-8); background:var(--bg-grey-light); font-size:var(--font-size-13); }
-#igStatus:empty { display:none; }
-#igStatus[data-tone=error] { color:var(--color-text-critical); background:var(--color-fill-critical); }
-#igStatus[data-tone=success] { color:var(--color-text-success); background:var(--color-fill-success); }
+:is(#igCaptionStatus, #igStatus) { white-space:pre-wrap; overflow-wrap:anywhere; padding:var(--spacing-12) var(--spacing-16); margin-top:var(--spacing-16); border-radius:var(--radius-8); background:var(--bg-grey-light); font-size:var(--font-size-13); }
+:is(#igCaptionStatus, #igStatus):empty { display:none; }
+:is(#igCaptionStatus, #igStatus)[data-tone=error] { color:var(--color-text-critical); background:var(--color-fill-critical); }
+:is(#igCaptionStatus, #igStatus)[data-tone=success] { color:var(--color-text-success); background:var(--color-fill-success); }
 .ig-footer { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:var(--spacing-12); margin-top:var(--spacing-16); }
 .ig-caption-card { grid-column:1 / -1; }
 @media(max-width:640px) {
@@ -1279,7 +1295,7 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 #igManageStatus { font-size:var(--font-size-12); color:var(--txt-black-dark); }
 #igManageStatus[data-error=true] { color:var(--color-text-critical); }
 #igManageAccount { flex:1; }
-@media(max-width:860px) { .ig-subnav, .settlement-subnav { flex-basis:100%; margin-left:var(--spacing-12); } }
+@media(max-width:860px) { .ig-subnav, .settlement-subnav { margin-left:var(--spacing-12); } }
 @media(max-width:640px) { .ig-media-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:360px) { .ig-media-grid { grid-template-columns:minmax(0,1fr); } }
 .ig-detail { width:min(900px,calc(100vw - 32px)); max-height:90dvh; margin:auto; padding:0; border:1px solid var(--color-border-neutral); border-radius:var(--radius-12); background:var(--bg-white-normal); color:var(--txt-black-darkest); box-shadow:var(--elevation-2); }
@@ -1347,6 +1363,33 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 .ig-reservation-actions .btn:hover { background:#f5f1f9; }
 .ig-reservation-actions .ig-reservation-cancel { color:#9d7a81; border-color:transparent; }
 @media(max-width:600px) { .ig-reservation { padding:16px; grid-template-columns:76px minmax(0,1fr); gap:12px; } .ig-reservation-image { width:76px; height:105px; } .ig-reservation-date { font-size:15px; } .ig-reservation-actions .ig-date-trigger { margin-left:0; } }
+#igCaptionStatus { margin:0; }
+#igAdjustmentPreview { display:none; }
+@media(max-width:640px) {
+  #igAdjustmentPreview[src] {
+    display:block; width:100%; height:min(24dvh, 180px);
+    object-fit:contain; background:var(--bg-grey-lightest); border-radius:var(--radius-8);
+  }
+  #igPostView :is(.btn, .ig-channel-choice label, .ig-publish-choice label, .ig-blur-toggle, .ig-detail-link),
+  #igManageView :is(.btn, .ig-date-trigger), #igDetailLink, #igScheduleField .ig-date-trigger { min-height:44px; }
+  #igPostView .ig-adjust { padding-block:0; }
+  #igPostView .ig-adjust > summary, #igReview .ig-retention > summary {
+    display:flex; align-items:center; min-height:44px;
+  }
+  #igPostView .ig-adjust > .ig-fields { padding:8px 0 12px; }
+  #igPostView :is(input[type=text], select, textarea) { min-height:44px; min-width:0; font-size:16px; }
+  #igCaptionLabel textarea:not([hidden]) { min-height:64px; }
+  #igPostView input[type=range] { height:44px; }
+  #igDetail :is(.ig-detail-close,.ig-detail-arrow), #igReviewClose { width:44px; height:44px; }
+  #igReview .ig-schedule-heading { flex-wrap:wrap; justify-content:flex-start; }
+  #igReview .ig-schedule-heading .ig-hint { font-size:12px; }
+  #igReview .ig-time-slot { height:auto; padding-bottom:12px; }
+  #igPublish { width:100%; }
+  #igManageAccount { min-width:0; overflow-wrap:anywhere; }
+}
+@media(max-width:420px) {
+  #igEditor .ig-row { grid-template-columns:minmax(0,1fr); }
+}
 .ig-calendar { position:fixed; inset:auto; left:50vw; top:50dvh; transform:translate(-50%,-50%); margin:0; max-height:calc(100dvh - 32px); overflow:auto; width:min(340px,calc(100vw - 48px)); padding:24px; border:1px solid #e9e5ed; border-radius:16px; box-shadow:0 16px 64px #23133426; color:#31283c; }
 .ig-calendar::backdrop { background:#21192e55; }
 .ig-calendar-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
@@ -1489,7 +1532,7 @@ window.ICO = {
 };
 </script>
 <aside class="gnb">
-  <div class="gnb-head"><div class="gnb-brand">엔티켓 업무 도구</div><button type="button" id="navToggle" aria-label="메뉴 접기" aria-expanded="true" aria-controls="mainNav" title="메뉴 접기"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path class="nav-toggle-arrow" d="M9 4v16m6-11-3 3 3 3"/></svg></button></div>
+  <div class="gnb-head"><div class="gnb-brand">엔티켓 업무 도구</div><button type="button" id="navToggle" aria-label="메뉴 접기" aria-expanded="true" aria-controls="mainNav" title="메뉴 접기"><svg class="ico nav-desktop-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path class="nav-toggle-arrow" d="M9 4v16m6-11-3 3 3 3"/></svg><svg class="ico nav-mobile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></div>
   <nav class="tabs" id="mainNav">
     <div class="section-label">업무</div>
     <button class="tab active" data-tab="excel"><svg class="ico"><use href="#i-nav-excel"/></svg><span class="nav-label">예매자 명단 정리</span></button>
@@ -1602,7 +1645,7 @@ window.ICO = {
             <label class="sfld"><span>기획사명</span><input type="text" id="sf_org"></label>
             <label class="sfld"><span>담당자</span><input type="text" id="sf_mgr"></label>
             <label class="sfld"><span>담당자 E-mail</span><input type="email" id="sf_email"></label>
-            <label class="sfld"><span>연락처</span><input type="text" id="sf_tel"></label>
+            <label class="sfld"><span>연락처</span><input type="text" inputmode="tel" id="sf_tel"></label>
           </div>
         </div>
         <div class="supp-sec">
@@ -1739,6 +1782,7 @@ window.ICO = {
                 <label class="ig-field">이미지 배치 <select id="igFit"><option value="contain">전체 보이기</option><option value="cover">화면 채우기</option></select></label>
                 <div class="ig-field"><span>배경색</span><div class="ig-background-controls"><input id="igBackground" type="color" value="#ffffff" aria-label="배경색"><label class="ig-blur-toggle"><input id="igBackgroundMode" type="checkbox" checked>흐린 배경</label></div></div>
               </div>
+              <img id="igAdjustmentPreview" alt="현재 조절 중인 이미지">
               <details class="ig-adjust">
                 <summary><span class="chev" aria-hidden="true"><svg class="ico ico--sm"><use href="#i-chevron"/></svg></span>크기·위치 조절</summary>
                 <div class="ig-sliders">
@@ -1756,7 +1800,7 @@ window.ICO = {
           <div class="ig-card-head"><span class="ig-step">2</span><h3>캡션</h3></div>
           <div class="ig-card-body">
             <fieldset class="ig-fields" id="igCaptionEditor" aria-label="게시 캡션 편집">
-<div class="ig-fields" id="igCaptionLabel"><div class="ig-field-title"><strong>피드 캡션</strong><span id="igCaptionCount">0 / 2,200</span></div><button class="btn ghost sm" id="igAutoCaption" type="button" disabled>AI로 캡션 채우기</button><label class="ig-field">공연명<input type="text" maxlength="220" id="igField_title" placeholder="[공연명]"><span class="ig-hint" id="igMissing_title" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">공연 소개<textarea rows="1" maxlength="220" id="igField_description" placeholder="[공연의 매력을 소개하는 한두 문장]"></textarea><span class="ig-hint" id="igMissing_description" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">일시<textarea rows="1" maxlength="600" id="igField_schedules" placeholder="0000.00.00.(요일) 오후 0시 · 여러 회차는 줄바꿈"></textarea><span class="ig-hint" id="igMissing_schedules" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">장소<input type="text" maxlength="220" id="igField_venue" placeholder="[공연장명]"><span class="ig-hint" id="igMissing_venue" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><details class="ig-adjust" id="igCaptionDetails"><summary><span class="chev" aria-hidden="true"><svg class="ico ico--sm"><use href="#i-chevron"/></svg></span>상세 정보 <span id="igDetailCount"></span></summary><div class="ig-fields"><label class="ig-field">관람 연령<input type="text" maxlength="220" id="igField_age" placeholder="[관람 가능 연령]"><span class="ig-hint" id="igMissing_age" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">공연 시간<input type="text" maxlength="220" id="igField_duration" placeholder="[러닝타임]"><span class="ig-hint" id="igMissing_duration" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">티켓 가격<textarea rows="1" maxlength="220" id="igField_price" placeholder="[좌석 등급·가격]"></textarea><span class="ig-hint" id="igMissing_price" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">문의<input type="text" maxlength="220" id="igField_inquiry" placeholder="[문의 연락처]"><span class="ig-hint" id="igMissing_inquiry" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">해시태그<input type="text" maxlength="220" id="igField_tags" placeholder="#엔티켓 #[공연명] #[지역명]공연 #[공연장명] #[공연장르]"><span class="ig-hint" id="igMissing_tags" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label></div></details><textarea id="igCaption" hidden></textarea></div>
+<div class="ig-fields" id="igCaptionLabel"><div class="ig-field-title"><strong>피드 캡션</strong><span id="igCaptionCount">0 / 2,200</span></div><button class="btn ghost sm" id="igAutoCaption" type="button" disabled>AI로 캡션 채우기</button><p id="igCaptionStatus" role="status"></p><label class="ig-field">공연명<input type="text" maxlength="220" id="igField_title" placeholder="[공연명]"><span class="ig-hint" id="igMissing_title" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">공연 소개<textarea rows="1" maxlength="220" id="igField_description" placeholder="[공연의 매력을 소개하는 한두 문장]"></textarea><span class="ig-hint" id="igMissing_description" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">일시<textarea rows="1" maxlength="600" id="igField_schedules" placeholder="0000.00.00.(요일) 오후 0시 · 여러 회차는 줄바꿈"></textarea><span class="ig-hint" id="igMissing_schedules" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">장소<input type="text" maxlength="220" id="igField_venue" placeholder="[공연장명]"><span class="ig-hint" id="igMissing_venue" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><details class="ig-adjust" id="igCaptionDetails"><summary><span class="chev" aria-hidden="true"><svg class="ico ico--sm"><use href="#i-chevron"/></svg></span>상세 정보 <span id="igDetailCount"></span></summary><div class="ig-fields"><label class="ig-field">관람 연령<input type="text" maxlength="220" id="igField_age" placeholder="[관람 가능 연령]"><span class="ig-hint" id="igMissing_age" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">공연 시간<input type="text" maxlength="220" id="igField_duration" placeholder="[러닝타임]"><span class="ig-hint" id="igMissing_duration" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">티켓 가격<textarea rows="1" maxlength="220" id="igField_price" placeholder="[좌석 등급·가격]"></textarea><span class="ig-hint" id="igMissing_price" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">문의<input type="text" maxlength="220" id="igField_inquiry" placeholder="[문의 연락처]"><span class="ig-hint" id="igMissing_inquiry" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label><label class="ig-field">해시태그<input type="text" maxlength="220" id="igField_tags" placeholder="#엔티켓 #[공연명] #[지역명]공연 #[공연장명] #[공연장르]"><span class="ig-hint" id="igMissing_tags" hidden>확인 필요 · 포스터에서 읽지 못했습니다.</span></label></div></details><textarea id="igCaption" hidden></textarea></div>
               <p id="igStoryNote" class="ig-hint" hidden>스토리에는 이미지 속 문구만 게시됩니다. 링크·음악·스티커는 지원하지 않습니다.</p>
             </fieldset>
           </div>
@@ -1814,7 +1858,7 @@ window.ICO = {
         <div class="wk-stage-heading"><div><div class="wk-page-nav" role="group" aria-label="페이지 이동"><button type="button" id="wkShowPrevious" aria-label="이전 페이지" title="이전 페이지" disabled></button><span id="wkPageNumber" class="wk-page-number"></span><button type="button" id="wkShowNext" aria-label="다음 페이지" title="다음 페이지" disabled></button></div><strong id="wkStageTitle">표지</strong></div><button class="btn ghost sm wk-to-tools" type="button" id="wkToTools">편집 도구</button><span id="wkStageState"></span></div>
         <div id="wkStudioTools" class="wk-studio-tools" role="toolbar" aria-label="요소 편집"><div><button type="button" id="wkUndo" title="실행 취소 (Ctrl/⌘ Z)" aria-label="실행 취소">↶</button><button type="button" id="wkRedo" title="다시 실행 (Ctrl/⌘ Shift Z)" aria-label="다시 실행">↷</button></div><span class="wk-tool-divider"></span><button type="button" id="wkDuplicate">복제</button><button type="button" id="wkDelete">삭제</button><span class="wk-tool-divider"></span><button type="button" id="wkBackward">뒤로</button><button type="button" id="wkForward">앞으로</button><button type="button" id="wkAlignCenter">가운데</button><button type="button" id="wkLock" aria-pressed="false">잠금</button></div>
         <div id="wkCanvasViewport" class="wk-canvas-viewport"><div class="wk-canvas-slot"><div id="wkLayerStage" class="wk-layer-stage" hidden><canvas id="wkLayerCanvas" width="1080" height="1350" tabindex="0" aria-label="디자인 캔버스. 요소를 클릭해 선택, 더블클릭해 글자 수정, 모서리를 끌어 크기 조절."></canvas><div id="wkLayerSelection" class="wk-layer-selection" hidden><button type="button" data-handle="nw" aria-label="왼쪽 위 크기 조절"></button><button type="button" data-handle="ne" aria-label="오른쪽 위 크기 조절"></button><button type="button" data-handle="sw" aria-label="왼쪽 아래 크기 조절"></button><button type="button" data-handle="se" aria-label="오른쪽 아래 크기 조절"></button><button type="button" data-handle="rotate" aria-label="요소 회전" title="회전 · Shift로 15도씩">↻</button></div><textarea id="wkInlineText" class="wk-inline-text" spellcheck="false" aria-label="캔버스 글자 직접 수정" hidden></textarea><div id="wkGuideX" class="wk-guide x" hidden></div><div id="wkGuideY" class="wk-guide y" hidden></div></div><div class="wk-previews" id="wkPreviews"></div></div></div>
-        <div class="wk-stage-bottom"><button class="btn ghost sm" id="wkRender">미리보기 갱신</button><div><span id="wkZoomLabel"></span><label><span class="sr-only">캔버스 확대</span><select id="wkZoom"><option value="fit">화면에 맞춤</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="150">150%</option></select></label><button type="button" id="wkFocus">넓게 보기</button></div></div>
+        <div class="wk-stage-bottom"><button type="button" id="wkPan" aria-pressed="false" hidden>캔버스 이동</button><button class="btn ghost sm" id="wkRender">미리보기 갱신</button><div><span id="wkZoomLabel"></span><label><span class="sr-only">캔버스 확대</span><select id="wkZoom"><option value="fit">화면에 맞춤</option><option value="25">25%</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="150">150%</option></select></label><button type="button" id="wkFocus">넓게 보기</button></div></div>
         <div class="wk-page-heading"><strong>페이지</strong><span id="wkCount"></span></div>
         <div id="wkFilmstrip" class="wk-filmstrip" aria-label="편집할 카드 선택"></div>
       </div>
@@ -2197,14 +2241,18 @@ window.ICO = {
   }
   resetCaption();
   for(const key of captionKeys) $('igField_'+key).addEventListener('input',()=>{
-    $('igMissing_'+key).hidden=true; composeCaption(); render().catch(e=>status(describe(e),'error'));
+    $('igMissing_'+key).hidden=true; composeCaption(); controls();
   });
 
   const receiptKey='enticket-instagram-last-draft';
   function receipt(){ try { const value=JSON.parse(localStorage.getItem(receiptKey)); return value && /^[0-9a-f-]{36}$/.test(value.id) ? value : null; } catch { return null; } }
   function remember(id){ try { localStorage.setItem(receiptKey,JSON.stringify({id})); } catch {} }
   function describe(e){ return messages[e.code] || e.message || '연결하지 못했습니다. 상태를 다시 확인해 주세요.'; }
-  function status(message,tone=''){ $('igStatus').textContent=message; $('igStatus').dataset.tone=tone; $('igReviewStatus').textContent=message==='게시할 내용을 확인한 뒤 게시 버튼을 눌러 주세요.'?'':message; }
+  function captionStatus(message,tone=''){
+    $('igCaptionStatus').textContent=message;
+    $('igCaptionStatus').dataset.tone=tone;
+  }
+  function status(message,tone=''){ captionStatus(''); $('igStatus').textContent=message; $('igStatus').dataset.tone=tone; $('igReviewStatus').textContent=message==='게시할 내용을 확인한 뒤 게시 버튼을 눌러 주세요.'?'':message; }
   function openReview(){ $('igReview').hidden=false; if(!$('igReview').open) $('igReview').showModal(); }
   function closeReview(){ $('igReview').close(); $('igReview').hidden=true; $('igConfirm').checked=false; }
   $('igReviewClose').onclick=editReview;
@@ -2269,6 +2317,7 @@ window.ICO = {
     $('igReviewImage').removeAttribute('src'); $('igReviewImage').hidden=true; $('igReviewCaption').textContent='';
     revision++; bitmap?.close(); bitmap=null; rendered=null;
     if(imageUrl) URL.revokeObjectURL(imageUrl); imageUrl='';
+    $('igAdjustmentPreview').removeAttribute('src');
     $('igPreview').removeAttribute('src'); $('igPreview').hidden=true; $('igEmpty').hidden=false;
     $('igFileName').textContent=''; $('igFileName').hidden=true;
   }
@@ -2297,9 +2346,9 @@ window.ICO = {
     if(['published','scheduled'].includes(data.status)) resetEditor();
 
   }
-  async function run(action){
+  async function run(action, reportError=status){
     if(working) return; working=true; const current=session; controls();
-    try { await action(current); } catch(e){ if(current===session) status(describe(e),'error'); }
+    try { await action(current); } catch(e){ if(current===session) reportError(describe(e),'error'); }
     finally { working=false; controls(); }
   }
   async function render(){
@@ -2310,7 +2359,7 @@ window.ICO = {
     const channel=$('igChannel').value;
     $('igCaptionLabel').hidden=channel==='story'; $('igStoryNote').hidden=channel!=='story';
     const canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=igHeight();
-    if(canvas.height>8192||!canvas.height){$('igPreview').hidden=true;$('igEmpty').hidden=false;controls();return;}
+    if(canvas.height>8192||!canvas.height){$('igAdjustmentPreview').removeAttribute('src');$('igPreview').hidden=true;$('igEmpty').hidden=false;controls();return;}
     const ctx=canvas.getContext('2d'); ctx.fillStyle=$('igBackground').value; ctx.fillRect(0,0,canvas.width,canvas.height);
     const blur=!originalFeed()&&$('igBackgroundMode').checked;
     if(blur){
@@ -2341,7 +2390,7 @@ window.ICO = {
     if(current!==revision) return;
     if(!blob) throw new Error('이미지를 만들지 못했습니다. 다시 선택해 주세요.');
     rendered=blob; if(imageUrl) URL.revokeObjectURL(imageUrl); imageUrl=URL.createObjectURL(blob);
-    $('igPreview').src=imageUrl; $('igPreview').hidden=false; $('igEmpty').hidden=true;
+    $('igAdjustmentPreview').src=imageUrl; $('igPreview').src=imageUrl; $('igPreview').hidden=false; $('igEmpty').hidden=true;
     $('igCaptionPreview').textContent=channel==='feed'?$('igCaption').value:'';
     controls();
   }
@@ -2398,7 +2447,7 @@ window.ICO = {
     const existing=captionKeys.some(key=>key!=='tags' && $('igField_'+key).value.trim())?$('igCaption').value:'';
     if(existing.trim() && existing!==captionTemplate && !await EnticketUI.confirm('현재 캡션을 포스터에서 읽은 내용으로 바꾸시겠습니까?')) return;
     run(async current=>{
-      captionAnalyzing=true; controls(); status('포스터에서 공연 정보를 읽고 있습니다.');
+      captionAnalyzing=true; controls(); status(''); captionStatus('포스터에서 공연 정보를 읽고 있습니다.');
       try {
         // Analyze the uncropped original, not the feed/story preview.
         const canvas=document.createElement('canvas'), scale=Math.min(1,2048/Math.max(bitmap.width,bitmap.height));
@@ -2410,10 +2459,10 @@ window.ICO = {
         const data=await api('caption',{file:new File([blob],'poster.jpg',{type:'image/jpeg'})});
         if(current!==session) return;
         for(const key of captionKeys){ $('igField_'+key).value=data.fields?.[key]||''; $('igMissing_'+key).hidden=!data.missing?.includes(key); }
-        composeCaption(); await render();
-        status(data.missing?.length?'캡션을 작성했습니다. 포스터에서 확인되지 않은 항목과 일시·가격·문의처를 확인해 주세요.':'캡션을 작성했습니다. 일시·가격·문의처를 확인한 뒤 게시해 주세요.','success');
+        composeCaption();
+        captionStatus(data.missing?.length?'캡션을 작성했습니다. 포스터에서 확인되지 않은 항목과 일시·가격·문의처를 확인해 주세요.':'캡션을 작성했습니다. 일시·가격·문의처를 확인한 뒤 게시해 주세요.','success');
       } finally { captionAnalyzing=false; }
-    });
+    },captionStatus);
   });
   $('igDownload').addEventListener('click',()=>{
     if(!rendered) return; const a=document.createElement('a'); a.href=imageUrl; a.download='enticket-'+$('igChannel').value+'.jpg'; a.click();
@@ -3256,6 +3305,50 @@ for(const button of document.querySelectorAll('[data-ig-view]')){
   }
 })();
 document.documentElement.classList.remove('restoring-menu');
+/* Navigation width preference contains no account information. */
+const navToggle=document.getElementById('navToggle');
+const navViewport=matchMedia('(max-width:860px)');
+function syncNavToggle(){
+  const closed=document.documentElement.classList.contains(navViewport.matches?'nav-mobile-collapsed':'nav-collapsed');
+  navToggle.querySelector('.nav-toggle-arrow').setAttribute('d',closed?'M9 4v16m4-11 3 3-3 3':'M9 4v16m6-11-3 3 3 3');
+  navToggle.setAttribute('aria-expanded',String(!closed));navToggle.setAttribute('aria-label',closed?'메뉴 펼치기':'메뉴 접기');navToggle.title=closed?'메뉴 펼치기':'메뉴 접기';
+}
+function setNavCollapsed(closed){
+  document.documentElement.classList.toggle(navViewport.matches?'nav-mobile-collapsed':'nav-collapsed',closed);
+  if(!navViewport.matches)try{localStorage.setItem('enticket-nav-collapsed',String(closed));}catch{}
+  syncNavToggle();
+}
+navToggle.onclick=()=>setNavCollapsed(navToggle.getAttribute('aria-expanded')==='true');
+navViewport.addEventListener('change',syncNavToggle);syncNavToggle();
+
+const mainNav=document.getElementById('mainNav');
+function mobileMenuOpen(){
+  return navViewport.matches && navToggle.getAttribute('aria-expanded')==='true';
+}
+mainNav.addEventListener('click',event=>{
+  const destination=event.target.closest('button');
+  if(!mobileMenuOpen() || !destination || destination.hasAttribute('aria-expanded')) return;
+  setNavCollapsed(true);
+  const heading=document.querySelector('.panel-view.active h2');
+  heading.tabIndex=-1;
+  heading.focus({preventScroll:true});
+  window.scrollTo(0,0);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && mobileMenuOpen()){
+    setNavCollapsed(true);
+    navToggle.focus();
+  }
+});
+function closeMenuOutside(event){
+  if(mobileMenuOpen() && !mainNav.contains(event.target) && !navToggle.contains(event.target)) setNavCollapsed(true);
+}
+document.addEventListener('pointerdown',closeMenuOutside);
+document.addEventListener('focusin',closeMenuOutside);
+for(const button of document.querySelectorAll('.tab, .ig-subtab')){
+  button.title=button.textContent.trim();button.setAttribute('aria-label',button.textContent.trim());
+}
+for(const id of ['gLoginBtn','gLogoutBtn']){const button=document.getElementById(id);button.title=button.textContent.trim();button.setAttribute('aria-label',button.textContent.trim());}
 </script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.3/umd/index.js" integrity="sha384-ETfVLWAUsU3zp3SpnQsPDbAyrF6jYv2w8aNYo6KtY2JuyxXhzYLOL7e0ATbLSIHP" crossorigin="anonymous"></script>
@@ -3277,25 +3370,6 @@ document.documentElement.classList.remove('restoring-menu');
     console.error(msg);
   }
 })();
-/* Navigation width preference contains no account information. */
-const navToggle=document.getElementById('navToggle');
-const navViewport=matchMedia('(max-width:860px)');
-function syncNavToggle(){
-  const closed=document.documentElement.classList.contains(navViewport.matches?'nav-mobile-collapsed':'nav-collapsed');
-  navToggle.querySelector('.nav-toggle-arrow').setAttribute('d',closed?'M9 4v16m4-11 3 3-3 3':'M9 4v16m6-11-3 3 3 3');
-  navToggle.setAttribute('aria-expanded',String(!closed));navToggle.setAttribute('aria-label',closed?'메뉴 펼치기':'메뉴 접기');navToggle.title=closed?'메뉴 펼치기':'메뉴 접기';
-}
-function setNavCollapsed(closed){
-  document.documentElement.classList.toggle(navViewport.matches?'nav-mobile-collapsed':'nav-collapsed',closed);
-  if(!navViewport.matches)try{localStorage.setItem('enticket-nav-collapsed',String(closed));}catch{}
-  syncNavToggle();
-}
-navToggle.onclick=()=>setNavCollapsed(navToggle.getAttribute('aria-expanded')==='true');
-navViewport.addEventListener('change',syncNavToggle);syncNavToggle();
-for(const button of document.querySelectorAll('.tab, .ig-subtab')){
-  button.title=button.textContent.trim();button.setAttribute('aria-label',button.textContent.trim());
-}
-for(const id of ['gLoginBtn','gLogoutBtn']){const button=document.getElementById(id);button.title=button.textContent.trim();button.setAttribute('aria-label',button.textContent.trim());}
 /* ===== 공용: 암호 걸린 Office 파일 복호화 (도구1·도구4 공유) ===== */
   // ── 암호 걸린 Office 파일(.xls/.xlsx, Agile 암호화) 브라우저 복호화 ──
   // 순수 JS AES-CBC(128·192·256) + Web Crypto 해시(SHA-1·256·384·512) + 최소 CFB(OLE) 파서
@@ -5043,8 +5117,8 @@ function renderValidationCard(result) {
       const row=document.createElement("div");
       row.className="etc-row2";
       row.innerHTML=`<div class="el">${e.label?`<b>${e.label}</b> · `:''}${e.sub}</div>
-        <input type="number" min="0" placeholder="단가" value="${etcState[e.key].단가}" data-k="${e.key}" data-f="단가">
-        <input type="number" min="0" placeholder="수량" value="${etcState[e.key].수량}" data-k="${e.key}" data-f="수량">`;
+        <label><span>단가</span><input type="number" aria-label="${e.sub} 단가" min="0" placeholder="단가" value="${etcState[e.key].단가}" data-k="${e.key}" data-f="단가"></label>
+        <label><span>수량</span><input type="number" aria-label="${e.sub} 수량" min="0" placeholder="수량" value="${etcState[e.key].수량}" data-k="${e.key}" data-f="수량"></label>`;
       row.querySelectorAll("input").forEach(inp=>inp.addEventListener("input",ev=>{
         etcState[ev.target.dataset.k][ev.target.dataset.f]=ev.target.value; updateSettlementLive();
       }));
@@ -6105,6 +6179,12 @@ window.OrigSeal = (function(){
   const btnXlsx=document.getElementById("osealDlXlsx");
   const btnPdf=document.getElementById("osealDlPdf");
   let out=null, conversion=0;
+  const previewObserver = new ResizeObserver(entries => {
+    const { target, contentRect } = entries[0];
+    if (!target.isConnected || !contentRect.width) return;
+    const sheet = target.firstElementChild;
+    sheet.style.zoom = Math.min(1, contentRect.width / sheet.offsetWidth);
+  });
   function setStatus(msg,isErr){ statusEl.textContent=msg||""; statusEl.className="status"+(isErr?" err":""); }
   const gateT = gate.querySelector(".g-t");
   function canUseStamp(){
@@ -6120,6 +6200,7 @@ window.OrigSeal = (function(){
     if(gateT) gateT.textContent = local ? "직인 이미지를 먼저 선택해 주세요." : (loggedIn && !allowed) ? "허용되지 않은 계정입니다" : "로그인이 필요한 기능입니다";
   }
   function invalidate(){
+    previewObserver.disconnect();
     conversion++; out=null; btnRow.style.display="none"; fnameEl.textContent="";
     preview.innerHTML='';
     setStatus(""); updateGate();
@@ -6139,6 +6220,7 @@ window.OrigSeal = (function(){
     if(!/\.xlsx$/i.test(file.name)){ setStatus("xlsx 파일만 지원합니다. (정산서 원본을 넣어 주세요)", true); return; }
     if(!canUseStamp()){ updateGate(); EnticketUI.alert(window.gdrive.isLocal ? "직인 이미지를 먼저 선택해 주세요." : "로그인 후 허용된 직원 계정에서만 사용할 수 있습니다."); return; }
     const current = ++conversion;
+    previewObserver.disconnect();
     out=null; btnRow.style.display="none"; fnameEl.textContent="";
     preview.innerHTML='<div class="empty">변환 중…</div>';
     try{
@@ -6153,17 +6235,9 @@ window.OrigSeal = (function(){
       out = { bytes:res.bytes, sheetName:res.sheetName, name, stamp, html:r.html, widthPx:r.widthPx };
       // 미리보기: 폭에 맞춰 축소 렌더
       const wrap=document.createElement("div"); wrap.className="prev-wrap";
-      const sizer=document.createElement("div"); sizer.style.overflow="hidden";
-      const inner=document.createElement("div"); inner.className="prev-scale";
-      inner.innerHTML=r.html;
-      sizer.appendChild(inner); wrap.appendChild(sizer);
-      preview.innerHTML=""; preview.appendChild(wrap);
-      const h0 = inner.scrollHeight;
-      const avail = Math.max(200, wrap.clientWidth - 22);
-      const scale = Math.min(1, avail / r.widthPx);
-      inner.style.transform = "scale("+scale+")";
-      sizer.style.width  = Math.ceil(r.widthPx*scale)+"px";
-      sizer.style.height = Math.ceil(h0*scale)+"px";
+      wrap.innerHTML=r.html;
+      preview.replaceChildren(wrap);
+      previewObserver.observe(wrap);
       btnRow.style.display="";
       fnameEl.textContent = name+".xlsx · "+name+".pdf";
       setStatus("변환 완료. 미리보기를 확인하고 다운로드하세요.");

@@ -123,7 +123,11 @@ with sync_playwright() as p:
     for width in [1440,390,320]:
         page.set_viewport_size({'width':width,'height':900})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        expect(page.locator('[data-ig-view="manage"]')).to_be_visible()
+        expect(page.locator('#igPublishedPane')).to_be_visible()
+        if width <= 860:
+            page.locator('#navToggle').click()
+            expect(page.locator('[data-ig-view="manage"]')).to_be_visible()
+            page.locator('#navToggle').click()
     page.locator('#gLogoutBtn').click()
     expect(page.locator('#igWork')).to_be_hidden()
     expect(page.locator('#igMediaList article')).to_have_count(0)

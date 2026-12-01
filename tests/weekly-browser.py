@@ -13,6 +13,7 @@ out=io.BytesIO();poster=Image.new('RGB',(900,1200),'#fbcc87');ImageDraw.Draw(pos
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'))
  page=browser.new_page(viewport={'width':1440,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('dialog',lambda d:d.accept())
+ page.clock.set_fixed_time('2026-11-16T12:00:00+09:00')
  accept_app_messages(page)
  install_library_routes(page)
  db={'performances':[],'drafts':[]};assets={};images=[];state={'logged':False,'publishes':0}

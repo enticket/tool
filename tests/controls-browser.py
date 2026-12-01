@@ -46,12 +46,18 @@ with sync_playwright() as p:
   row.locator('.ui-picker-open').nth(1).click();page.get_by_role('button',name='비우기',exact=True).click();expect(row.locator('[type=time]')).to_have_value('')
   page.locator('#wkClosePerformance').click();page.locator('[data-ig-view=weekly]').click();expect(page.locator('#wkSave')).to_be_enabled(timeout=30000)
   # Colour apply produces the existing layer edit; cancellation never applies a preview.
+  def select_title_layer():
+   page.locator('[data-studio-pane="layers"]').click()
+   page.locator('[data-layer="title"]').click()
+  select_title_layer()
   page.locator('#wkLayerColor').click();expect(page.locator('.ui-colour')).to_be_visible();page.get_by_role('textbox',name='색상 HEX 코드').fill('#123456');page.get_by_role('button',name='취소',exact=True).click();expect(page.locator('#wkLayerColor')).to_have_value('#b80808')
   page.locator('#wkLayerColor').click();page.get_by_role('textbox',name='색상 HEX 코드').fill('#123456');page.get_by_role('button',name='적용',exact=True).click();expect(page.locator('#wkLayerColor')).to_have_value('#123456')
   page.locator('#wkLayerColor').click();page.get_by_role('textbox',name='색상 HEX 코드').fill('invalid');expect(page.get_by_role('button',name='적용',exact=True)).to_be_disabled();page.keyboard.press('Escape')
   # Unsaved work confirmation must remain an explicit choice, defaulting to cancel.
   page.locator('#wkNewDraft').click();expect(page.locator('.ui-message')).to_be_visible();expect(page.locator('.ui-message [data-cancel]')).to_be_focused();page.keyboard.press('Escape');expect(page.locator('#wkLayerColor')).to_have_value('#123456')
-  page.locator('#wkNewDraft').click();page.locator('.ui-message [data-accept]').click();expect(page.locator('#wkSave')).to_be_enabled(timeout=30000);expect(page.locator('#wkLayerColor')).to_have_value('#b80808')
+  page.locator('#wkNewDraft').click();page.locator('.ui-message [data-accept]').click();expect(page.locator('#wkSave')).to_be_enabled(timeout=30000)
+  select_title_layer()
+  expect(page.locator('#wkLayerColor')).to_have_value('#b80808')
   # File-derived column dropdowns in another tool are styled without per-screen wiring.
   fixture=page.evaluate("""()=>{const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet([['관람자명','연락처','예매번호'],['테스트','01012345678','T001']]),'test');return XLSX.write(w,{type:'base64',bookType:'xlsx'});} """)
   page.locator('[data-tab=sms]').click();page.locator('#smsFileInput').set_input_files({'name':'synthetic.xlsx','mimeType':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','buffer':base64.b64decode(fixture)})

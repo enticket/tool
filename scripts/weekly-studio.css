@@ -252,3 +252,38 @@
   border: 1px solid var(--txt-black-dark);
   background: linear-gradient(140deg, transparent 49%, var(--txt-black-dark) 50%) bottom / 100% 78% no-repeat;
 }
+
+/* Let the browser scroll a zoomed canvas without dragging its selected layer. */
+#wkStudio:has(#wkPan[aria-pressed=true]) :is(.wk-layer-stage, canvas) { touch-action: pan-x pan-y; }
+#wkStudio:has(#wkPan[aria-pressed=true]) .wk-layer-selection { visibility: hidden; }
+#wkDesignView #wkPan[aria-pressed=true] { background: var(--ui-option-selected); color: var(--color-text-accent); }
+@media (any-pointer: coarse) {
+  .wk-layer-selection button::before { content: ""; position: absolute; inset: -7px; }
+}
+@container weekly (max-width: 590px) {
+  .wk-canvas-slot { padding: 12px; }
+  .wk-page-nav button { width: 40px; height: 44px; }
+  .wk-stage-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; }
+  #wkStageState { grid-column: 1 / -1; justify-self: end; }
+  #wkStageState:empty { display: none; }
+  .wk-studio-tools { gap: 2px; padding: 4px; }
+  .wk-studio-tools button { min-width: 40px; min-height: 44px; }
+  .wk-stage-bottom :is(button,select), .wk-assets-tabs button,
+  #wkDesignView .wk-layer-grid button { min-height: 44px; }
+  #wkDesignView #wkLayerPanel :is(input[type=number],input[type=color],select) { height: 44px; }
+  #wkDesignView #wkLayerPanel :is(input[type=number],select,textarea) { font-size: 16px; }
+}
+@media (max-width: 640px) {
+  #wkCalendar .wk-day-content { padding: 2px; }
+  #wkCalendar .wk-day-date { width: min(100%, 36px); height: 36px; font-size: 12px; }
+  #wkCalendar .wk-event { min-height: 40px; height: auto; padding: 2px; }
+  #wkCalendar .wk-event-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}

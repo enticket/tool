@@ -170,9 +170,18 @@ function reorderStudioPage(from,to){
   changed();renderCards();renderCandidates();run(render);
 }
 function fitCanvas(){
-  if($('wkLayerStage').hidden)return;
-  const view=$('wkCanvasViewport'),width=zoom==='fit'?Math.max(150,Math.min(view.clientWidth-48,(view.clientHeight-48)*.8)):1080*Number(zoom)/100;
-  $('wkLayerStage').style.width=width+'px';$('wkZoomLabel').textContent=Math.round(width/1080*100)+'%';
+  const view=$('wkCanvasViewport'),stage=$('wkLayerStage'),pan=$('wkPan');
+  if(stage.hidden || !view.clientWidth){
+    pan.hidden=true;
+    pan.setAttribute('aria-pressed','false');
+    return;
+  }
+  const inset=parseFloat(getComputedStyle(stage.parentElement).paddingLeft)*2;
+  const width=zoom==='fit'?Math.max(150,Math.min(view.clientWidth-inset,(view.clientHeight-inset)*.8)):1080*Number(zoom)/100;
+  stage.style.width=width+'px';$('wkZoomLabel').textContent=Math.round(width/1080*100)+'%';
+  pan.hidden=zoom==='fit'||!matchMedia('(any-pointer: coarse)').matches||
+    (view.scrollWidth<=view.clientWidth && view.scrollHeight<=view.clientHeight);
+  if(pan.hidden)pan.setAttribute('aria-pressed','false');
   paintLayerPreview();
 }
 function paintLayerPreview(){
@@ -271,6 +280,11 @@ function initLayerEditor(){
   $('wkLock').addEventListener('click',()=>{const l=currentLayer();if(l){editLayer({locked:!l.locked});fillLayerProperties();}});
   $('wkAlignCenter').addEventListener('click',()=>{const l=currentLayer();if(l){const b=WD.layerBounds(canvasContext(),l);editLayer({x:l.x+540-b.x-b.width/2});fillLayerProperties();}});
   $('wkZoom').addEventListener('change',()=>{zoom=$('wkZoom').value;fitCanvas();});
+  $('wkPan').addEventListener('click',()=>{
+    const button=$('wkPan');
+    button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+  });
+  matchMedia('(any-pointer: coarse)').addEventListener('change',fitCanvas);
   $('wkShowPrevious').addEventListener('click',()=>selectCard(selectedCard-1));
   $('wkShowNext').addEventListener('click',()=>selectCard(selectedCard+1));
   $('wkFilmstrip').addEventListener('dragstart',e=>{
@@ -292,7 +306,7 @@ function initLayerEditor(){
   const canvas=$('wkLayerCanvas'),stage=$('wkLayerStage');
   const point=e=>{const b=canvas.getBoundingClientRect();return {x:(e.clientX-b.x)*1080/b.width,y:(e.clientY-b.y)*1350/b.height};};
   const start=(e,mode='move')=>{
-    if(!canEdit()||e.button!==0)return;commitInline();const p=point(e);
+    if(!canEdit()||e.button!==0||$('wkPan').getAttribute('aria-pressed')==='true')return;commitInline();const p=point(e);
     if(mode==='move'){
       const hit=currentScene().slice().reverse().find(l=>l.visible&&!l.locked&&!['background','texture'].includes(l.type)&&WD.hitLayer(canvasContext(),l,p.x,p.y));
       selectedLayer=hit?.id||null;if(hit)setStudioPane('properties');refreshStudio();if(!hit)return;
@@ -302,7 +316,7 @@ function initLayerEditor(){
   };
   canvas.addEventListener('pointerdown',e=>start(e));
   for(const handle of $('wkLayerSelection').querySelectorAll('[data-handle]'))handle.addEventListener('pointerdown',e=>{e.stopPropagation();start(e,handle.dataset.handle);});
-  stage.addEventListener('dblclick',e=>{if(!e.target.closest('button,textarea'))startInline();});
+  stage.addEventListener('dblclick',e=>{if($('wkPan').getAttribute('aria-pressed')!=='true'&&!e.target.closest('button,textarea'))startInline();});
   stage.addEventListener('pointermove',e=>{
     if(!layerDrag||layerDrag.pointer!==e.pointerId)return;
     const d=layerDrag,p=point(e),l=d.layer,b=d.bounds,dx=p.x-d.p.x,dy=p.y-d.p.y;if(Math.hypot(dx,dy)<2&&!d.moved)return;d.moved=true;

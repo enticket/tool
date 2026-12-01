@@ -266,8 +266,9 @@ with sync_playwright() as p:
  # Compare both renders with the publishing JPEG encoder, including chroma subsampling.
  live=Image.open(io.BytesIO(base64.b64decode(page.locator('#wkLayerCanvas').evaluate("(c)=>c.toDataURL('image/jpeg',.92)").split(',')[1]))).convert('RGB')
  encoded=page.locator('#wkPreviews img').last.evaluate("""async img=>{
-   const blob=await(await fetch(img.src)).blob(), reader=new FileReader();
-   return new Promise(resolve=>{reader.onload=()=>resolve(reader.result);reader.readAsDataURL(blob);});
+   await img.decode(); const c=document.createElement('canvas');
+   c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);
+   return c.toDataURL('image/png');
  }""")
  exported=Image.open(io.BytesIO(base64.b64decode(encoded.split(',')[1]))).convert('RGB')
  from PIL import ImageChops,ImageStat
@@ -307,6 +308,27 @@ with sync_playwright() as p:
    canvas=page.locator('#wkLayerCanvas').bounding_box()
    assert canvas['width']>=240, (width,canvas)
   expect(page.locator('[data-studio-pane="properties"]')).to_be_visible()
+ # A zoomed canvas can be panned with one finger without moving the selected layer.
+ cdp=page.context.new_cdp_session(page)
+ cdp.send('Emulation.setTouchEmulationEnabled',{'enabled':True})
+ page.locator('#wkZoom').select_option('100')
+ pan=page.locator('#wkPan')
+ pan.click()
+ expect(pan).to_have_attribute('aria-pressed','true')
+ view=page.locator('#wkCanvasViewport')
+ view.scroll_into_view_if_needed()
+ bounds=view.bounding_box()
+ x,y=bounds['x']+180,bounds['y']+120
+ cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+ for step in range(1,13):
+  cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x-step*10,'y':y}]})
+ cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+ assert view.evaluate('e=>e.scrollLeft')>40
+ expect(page.locator('#wkLayerX')).to_have_value('80')
+ page.locator('#wkZoom').select_option('fit')
+ expect(pan).to_be_hidden()
+ cdp.send('Emulation.setTouchEmulationEnabled',{'enabled':False})
+ cdp.detach()
  page.screenshot(path=str(artifact_dir/'studio-mobile.png'),full_page=True);page.set_viewport_size({'width':1440,'height':1000})
  page.locator('#wkPrepare').click();expect(page.locator('#wkReview')).to_be_visible(timeout=30000);expect(page.locator('#wkLayerStage')).to_be_hidden();expect(page.locator('#wkUndo')).to_be_disabled();expect(page.locator('[data-add-object="text"]')).to_be_disabled();assert state['publishes']==0
  assert not errors,errors

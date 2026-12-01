@@ -216,6 +216,15 @@ with sync_playwright() as p:
     expect(page.locator('#osealWork')).to_be_visible()
     page.locator('#osealFileInput').set_input_files(settlement_path)
     expect(page.locator('#osealStatus')).to_contain_text('변환 완료')
+    for width, height in [(320, 740), (740, 320), (1280, 900)]:
+        page.set_viewport_size({'width': width, 'height': height})
+        wait_for_js(page, """() => {
+          const wrap = document.querySelector('.prev-wrap'), sheet = wrap.firstElementChild;
+          const style = getComputedStyle(wrap);
+          const available = wrap.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+          return Math.abs(sheet.getBoundingClientRect().width - Math.min(available, sheet.offsetWidth)) < 2
+            && wrap.scrollWidth <= wrap.clientWidth + 1;
+        }""")
     with page.expect_download() as event:
         page.locator('#osealDlXlsx').click()
     sealed_path = ROOT / 'sealed.xlsx'
@@ -257,6 +266,15 @@ with sync_playwright() as p:
     assert not failed, failed
     print('PASS: clearing/reloading forgets stamp; no login, Worker or API calls')
     page.set_viewport_size({'width':390,'height':844})
+    page.locator('#navToggle').click()
+    page.locator('[data-tab="settlement"]').click()
+    page.locator('[data-subtab="settlement"]').click()
+    page.locator('#suppToggle').click()
+    row = page.locator('.etc-row2').first
+    price = row.locator('[data-f="단가"]').bounding_box()
+    quantity = row.locator('[data-f="수량"]').bounding_box()
+    assert price['y'] == quantity['y'] and price['x'] < quantity['x']
+    page.locator('#navToggle').click()
     page.locator('[data-tab="settlement"]').click()
     page.locator('[data-tab="oseal"]').click()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
