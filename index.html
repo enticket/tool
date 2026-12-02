@@ -945,15 +945,29 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 .dl:hover { background: var(--color-fill-accent-hover); }
 .card-actions .dl, .card-actions .rm { width: 100%; }
 /* ── 정산서: 회차 · 채널 ── */
-.channels { display: flex; gap: var(--spacing-10); }
+#sessions { container-type: inline-size; }
+#sessions .node { padding: var(--spacing-8) var(--spacing-12); }
+#sessions .node-head { margin-bottom: var(--spacing-4); }
+.channels {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start; gap: var(--spacing-6);
+}
+@container (max-width: 640px) {
+  .channels { grid-template-columns: minmax(0, 1fr); }
+}
 .channel {
-  flex: 1; min-width: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--spacing-6); align-items: center; min-width: 0;
   border: 1px solid var(--color-border-neutral);
-  border-radius: var(--radius-12);
-  padding: var(--spacing-12);
+  border-radius: var(--radius-8);
+  padding: var(--spacing-4) var(--spacing-8);
   background: var(--bg-grey-lighter);
   transition: opacity var(--motion-transition-fast);
 }
+.channel .ch-drop { width: 100%; padding: 0 var(--spacing-6); font-family: inherit; }
+.channel .ch-drop.loaded { padding-right: 0; }
+.channel .ch-drop > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.channel .mapwrap { grid-column: 1 / -1; }
 .channel.ch-hidden { opacity: var(--opacity-disabled); }
 .channel.ch-hidden .ch-name::after {
   content: " (제외)";
@@ -961,10 +975,9 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   font-weight: var(--font-weight-400);
   color: var(--txt-black-dark);
 }
-.ch-head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-6); margin-bottom: var(--spacing-8); }
 .ch-name { font-size: var(--font-size-13); font-weight: var(--font-weight-700); color: var(--txt-black-darkest); }
 .ch-eye {
-  display: inline-flex; background: none; border: none;
+  display: inline-flex; align-items: center; background: none; border: none;
   border-radius: var(--radius-6);
   color: var(--color-icon-neutral);
   padding: var(--spacing-4); cursor: pointer; flex: none;
@@ -973,12 +986,15 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 .ch-eye:hover { color: var(--color-text-accent); background: var(--color-fill-accent); }
 .ch-eye svg { width: 16px; height: 16px; display: block; }
 .map-summary {
-  display: flex; align-items: center; gap: var(--spacing-4);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-6);
   font-size: var(--font-size-12);
-  margin-top: var(--spacing-8);
   color: var(--txt-black-darker);
 }
-.map-summary a { color: var(--color-text-accent); cursor: pointer; text-decoration: underline; margin-left: auto; }
+.toggle-map {
+  flex: none; min-height: 28px; padding: 0 var(--spacing-4);
+  border: 0; background: transparent; color: var(--color-text-accent);
+  font: inherit; text-decoration: underline; cursor: pointer;
+}
 .map-row { margin-top: var(--spacing-6); font-size: var(--font-size-12); color: var(--txt-black-darker); }
 .map-row label { display: flex; align-items: center; gap: var(--spacing-6); margin-top: var(--spacing-4); }
 .map-row span { width: 46px; flex: none; color: var(--txt-black-dark); }
@@ -1125,7 +1141,8 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   .wrap { padding: var(--spacing-20) var(--spacing-16) var(--spacing-32); }
 }
 @media (max-width: 720px) {
-  .cols, .channels { flex-direction: column; }
+  .cols { flex-direction: column; }
+  .channels { grid-template-columns: minmax(0, 1fr); }
   .supp-grid2 { grid-template-columns: 1fr; }
   .etc-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--spacing-16); }
   .etc-row2 .el { grid-column: 1 / -1; }
@@ -1137,6 +1154,7 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   :where(#panel-excel, #panel-sms, #panel-settlement, #panel-poster) :is(.node-del, .rm, .ch-eye) { min-width: 44px; justify-content: center; }
   .ch-drop.loaded .rm { flex: none; }
   .ch-drop.loaded { padding-block: 0; }
+  .toggle-map { min-height: 44px; }
   #panel-settlement :is(input[type=text], input[type=email], input[type=number], select) { font-size: 16px; min-width: 0; }
   .map-row select { min-height: 44px; }
   .btn-row .fname { min-width: 0; overflow-wrap: anywhere; }
@@ -4629,7 +4647,6 @@ function renderValidationCard(result) {
   function renderSessions(){
     sessionsEl.innerHTML="";
     sessions.forEach((s,i)=>{
-      if(i>0){ const c=document.createElement("div"); c.className="connector"; sessionsEl.appendChild(c); }
       const node=document.createElement("div");
       node.className="node";
       node.innerHTML=`<div class="node-head"><div class="node-title">회차 ${i+1}</div>
@@ -4644,12 +4661,11 @@ function renderValidationCard(result) {
     const sid=session.id, data=session.channels[ch], loaded=!!data.name;
     const wrap=document.createElement("div");
     wrap.className="channel"+(data.hidden?" ch-hidden":"");
-    wrap.innerHTML=`<div class="ch-head"><div class="ch-name">${ch}</div>
-        <button class="ch-eye" title="${data.hidden?'정산표에 다시 포함':'검산 시 정산표에서 제외'}">${eyeSVG(!data.hidden)}</button></div>
+    wrap.innerHTML=`<div class="ch-name">${ch}</div>
       <div class="slot"></div>
+      <button class="ch-eye" title="${data.hidden?'정산표에 다시 포함':'검산 시 정산표에서 제외'}">${eyeSVG(!data.hidden)}</button>
       <input type="file" accept=".xls,.xlsx" style="display:none">
-      <div class="mapwrap"></div>
-      <div class="ch-info"></div>`;
+      <div class="mapwrap"></div>`;
     wrap.querySelector(".ch-eye").addEventListener("click",()=>{ data.hidden=!data.hidden; renderSessions(); recompute(); });
     const slot=wrap.querySelector(".slot");
     const input=wrap.querySelector("input");
@@ -4670,15 +4686,18 @@ function renderValidationCard(result) {
       reader.readAsArrayBuffer(file);
     }
     input.addEventListener("change",e=>{ if(e.target.files[0]) loadFile(e.target.files[0]); input.value=""; });
-    const chip=document.createElement("div");
+    const chip=document.createElement(loaded?"div":"button");
     chip.className="ch-drop"+(loaded?" loaded":"");
     if(loaded){
       chip.setAttribute("draggable","true");
-      chip.innerHTML=`${ICO.check}<span>${esc(data.name)}</span><span class="rm" title="제거">${ICO.close}</span>`;
+      chip.innerHTML=`<span>${esc(data.name)}</span><button type="button" class="rm" title="파일 제거">${ICO.close}</button>`;
+      chip.querySelector("span").title=data.name;
       chip.querySelector(".rm").addEventListener("click",ev=>{ ev.stopPropagation(); session.channels[ch]=emptyChannel(); renderSessions(); recompute(); });
       chip.addEventListener("dragstart",e=>{ dragSource={sid,ch}; e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain","move"); chip.classList.add("dragging"); });
       chip.addEventListener("dragend",()=>{ chip.classList.remove("dragging"); dragSource=null; });
     }else{
+      chip.type="button";
+      chip.setAttribute("aria-label",ch+" 파일 선택");
       chip.textContent="파일 드롭 / 선택";
       chip.addEventListener("click",()=>input.click());
     }
@@ -4695,38 +4714,52 @@ function renderValidationCard(result) {
       const ok=data.map.권종>=0 && data.map.가격>=0 && data.map.수>=0;
       const summary=document.createElement("div");
       summary.className="map-summary";
-      summary.innerHTML=ok?`<span class="ok">${ICO.check}컬럼 자동 인식됨</span><a class="toggle-map">수정</a>`:`<span class="bad">${ICO.warn}컬럼을 지정해 주세요</span><a class="toggle-map">열기</a>`;
+      summary.innerHTML=`<span></span><button type="button" class="toggle-map"></button>`;
+      refreshSummary(summary,data);
       mapwrap.appendChild(summary);
       const mapRow=document.createElement("div");
       mapRow.className="map-row"+(ok?" collapsed":"");
+      const toggle=summary.querySelector(".toggle-map");
+      mapRow.id=`map-${sid}-${ch}`;
+      toggle.setAttribute("aria-controls",mapRow.id);
+      toggle.setAttribute("aria-expanded",String(!ok));
+      toggle.textContent=ok?"컬럼 수정":"접기";
       [["권종","권종명"],["가격","구매가격"],["수","티켓수"]].forEach(([key,label])=>{
         const lab=document.createElement("label"); lab.innerHTML=`<span>${label}</span>`;
         const sel=document.createElement("select");
         sel.innerHTML=`<option value="-1">(없음)</option>`+data.headers.map((h,idx)=>`<option value="${idx}" ${data.map[key]===idx?"selected":""}>${esc(h||("열"+(idx+1)))}</option>`).join("");
-        sel.addEventListener("change",()=>{ data.map[key]=parseInt(sel.value,10); recompute(); updateChInfo(wrap,data); refreshSummary(summary,data); });
+        sel.addEventListener("change",()=>{ data.map[key]=parseInt(sel.value,10); recompute(); refreshSummary(summary,data); });
         lab.appendChild(sel); mapRow.appendChild(lab);
       });
       mapwrap.appendChild(mapRow);
-      summary.querySelector(".toggle-map").addEventListener("click",()=>{
+      toggle.addEventListener("click",()=>{
         const collapsed=mapRow.classList.toggle("collapsed");
-        const okNow=data.map.권종>=0&&data.map.가격>=0&&data.map.수>=0;
-        summary.querySelector(".toggle-map").textContent=collapsed?(okNow?"수정":"열기"):"접기";
+        toggle.setAttribute("aria-expanded",String(!collapsed));
+        toggle.textContent=collapsed?"컬럼 수정":"접기";
       });
-      updateChInfo(wrap,data);
     }
     return wrap;
   }
   function refreshSummary(summary,data){
-    const ok=data.map.권종>=0 && data.map.가격>=0 && data.map.수>=0;
-    summary.querySelector("span").className=ok?"ok":"bad";
-    summary.querySelector("span").innerHTML=ok?(ICO.check+"컬럼 자동 인식됨"):(ICO.warn+"컬럼을 지정해 주세요");
-  }
-  function updateChInfo(wrap,data){
-    const info=wrap.querySelector(".ch-info");
-    if(data.map.권종<0){ info.innerHTML='<span class="bad">권종명 컬럼을 지정해 주세요.</span>'; return; }
-    let cnt=0;
-    if(data.map.수>=0) data.rows.forEach(r=>cnt+=parseNum(r[data.map.수])); else cnt=data.rows.length;
-    info.textContent=`인식: ${data.rows.length}행 · 합계 ${won(cnt)}장`;
+    const missing=["권종","가격","수"].filter(key=>data.map[key]<0);
+    const status=summary.querySelector("span");
+    status.className=missing.length?"bad":"ok";
+    let counts="";
+    if(data.map.권종>=0){
+      const count=data.map.수<0?data.rows.length:data.rows.reduce((sum,row)=>sum+parseNum(row[data.map.수]),0);
+      counts=`${won(data.rows.length)}행 인식 · 합계 ${won(count)}장`;
+    }
+    if(missing.length){
+      const labels={권종:"권종명",가격:"구매가격",수:"티켓수"};
+      const warning=missing.map(key=>labels[key]).join("·")+" 컬럼을 지정해 주세요";
+      status.innerHTML=ICO.warn;
+      const message=document.createElement("span");
+      message.textContent=warning;
+      if(counts) message.append(document.createElement("br"),counts);
+      status.append(message);
+    }else{
+      status.innerHTML=ICO.check+counts;
+    }
   }
   function sessionHasData(s){ return CHANNELS.some(ch=>{ const d=s.channels[ch]; return d.name && d.map.권종>=0 && !d.hidden; }); }
   function sessionDateTime(s){
