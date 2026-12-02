@@ -857,7 +857,9 @@ details[open] > summary > .chev { transform:rotate(90deg); }
    ============================================================ */
 .bar { display: flex; flex-wrap: wrap; gap: var(--spacing-10); align-items: center; margin-bottom: var(--spacing-16); }
 .count { font-size: var(--font-size-13); color: var(--txt-black-darker); }
-.add-row { text-align: center; margin: var(--spacing-12) 0; }
+#sessions .node-title { margin-inline-end: auto; }
+#addSession { width: 26px; height: 26px; padding: 0; }
+@media (max-width: 720px) { #addSession { width: 44px; height: 44px; } }
 .note { font-size: var(--font-size-13); line-height: var(--line-height-18); color: var(--txt-black-darker); margin-bottom: var(--spacing-10); }
 .collapsed { display: none; }
 /* ── 이미지 변환 ── */
@@ -996,7 +998,7 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   border: 1px solid var(--color-border-neutral);
   border-radius: var(--radius-12);
   overflow: hidden;
-  margin-bottom: var(--spacing-12);
+  margin-bottom: 17px;
   box-shadow: var(--elevation-1);
 }
 .supp-head { padding: var(--spacing-16); }
@@ -1634,10 +1636,7 @@ window.ICO = {
   <section class="panel-view" id="panel-settlement">
     <h2>공연 정산서</h2>
     <!-- 회차 노드 -->
-    <div id="sessions"></div>
-    <div class="add-row">
-      <button class="btn ghost" id="addSession"><svg class="ico ico--sm"><use href="#i-plus"/></svg>회차 추가</button>
-    </div>
+    <div id="sessions"><button type="button" class="btn ghost" id="addSession" aria-label="회차 추가" title="회차 추가"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
     <div class="connector"></div>
     <!-- 정산 정보 보충 입력 (접이식) -->
     <div class="st-supp" id="suppPanel">
@@ -1670,7 +1669,6 @@ window.ICO = {
         </div>
       </div>
     </div>
-    <div class="connector"></div>
     <!-- 집계 결과 -->
     <div class="out-head settlement-results-heading">집계 결과
       <label class="price-mode"><input type="checkbox" role="switch" id="settleByPrice"><span>금액별 정산</span></label>
@@ -4546,6 +4544,7 @@ function renderValidationCard(result) {
   const SIM_COLORS=["var(--cobalt-400)","var(--teal-400)","var(--orange-400)","var(--pink-400)","var(--olive-400)","var(--green-400)"];
   const priceMode = document.getElementById("settleByPrice");
   const sessionsEl=document.getElementById("sessions");
+  const addSessionButton=document.getElementById("addSession");
   const outputEl=document.getElementById("output");
   const mergeEl=document.getElementById("merge");
   let sessions=[];
@@ -4650,6 +4649,7 @@ function renderValidationCard(result) {
       node.innerHTML=`<div class="node-head"><div class="node-title">회차 ${i+1}</div>
         ${i>0?`<button type="button" class="node-del" aria-label="회차 ${i+1} 삭제">삭제</button>`:""}</div><div class="channels"></div>`;
       if(i>0) node.querySelector(".node-del").addEventListener("click",()=>removeSession(s.id));
+      if(i===sessions.length-1) node.querySelector(".node-head").appendChild(addSessionButton);
       const chWrap=node.querySelector(".channels");
       CHANNELS.forEach(ch=>chWrap.appendChild(buildChannel(s,ch)));
       sessionsEl.appendChild(node);
@@ -5130,7 +5130,7 @@ function renderValidationCard(result) {
   });
   // 이벤트 바인딩
   priceMode.addEventListener("change", recompute);
-  document.getElementById("addSession").addEventListener("click",makeSession);
+  addSessionButton.addEventListener("click",()=>{ makeSession(); addSessionButton.focus(); });
   document.getElementById("genSettlement").addEventListener("click",generateSettlement);
   // 초대좌석권 입력란: 직원이 직접 입력하면 자동 채움 중단, 그 값 우선
   (function(){
