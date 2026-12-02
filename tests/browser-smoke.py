@@ -143,17 +143,19 @@ with sync_playwright() as p:
     price_mode = page.get_by_role('switch', name='금액별 정산')
     table = page.locator('#output table')
     headers = table.locator('thead tr').first.locator('th')
-    assert headers.all_text_contents()[1:5] == ['공연일시', '등급', '권종', '판매(원)']
+    assert headers.all_text_contents()[1:4] == ['공연일시', '권종', '판매(원)']
+    expect(table.get_by_role('columnheader', name='등급', exact=True)).to_have_count(0)
+    expect(table.locator('tr.total td').first).to_have_attribute('colspan','4')
+    expect(table).not_to_contain_text('일반석')
     expected_order = [
-        ['VIP','할인',1000], ['R석','단체',4000], ['R석','일반',4000], ['R석','일반',3000],
-        ['S석','일반',4000], ['A석','일반',6000], ['일반석','일반',8000],
+        ['할인',1000], ['단체',4000], ['일반',4000], ['일반',3000],
+        ['일반',4000], ['일반',6000], ['일반',8000],
     ]
     detail_rows = table.locator('tbody tr:not(.total)')
     def preview_order():
         return detail_rows.evaluate_all("""rows => rows.map(row => {
           const type = row.querySelector('td.l');
-          return [type.previousElementSibling.textContent, type.textContent,
-                  Number(type.nextElementSibling.textContent.replace(/[₩,]/g,''))];
+          return [type.textContent, Number(type.nextElementSibling.textContent.replace(/[₩,]/g,''))];
         })""")
     assert preview_order() == expected_order
     boundaries = table.locator('tr.grade-start')
@@ -199,9 +201,13 @@ with sync_playwright() as p:
     encoded = base64.b64encode(settlement_path.read_bytes()).decode()
     exported_order = page.evaluate("""([encoded,count])=>{
       const wb = XLSX.read(encoded,{type:'base64'}), sheet = wb.Sheets[wb.SheetNames[0]];
-      return Array.from({length:count},(_,i)=>['H','J','M'].map(col=>sheet[col+(16+i)].v));
+      return Array.from({length:count},(_,i)=>['I','M'].map(col=>sheet[col+(16+i)].v));
     }""", [encoded,len(expected_order)])
     assert exported_order == expected_order
+    detail = load_workbook(settlement_path).active
+    assert {'D14:H15', 'I14:L15'} <= {str(r) for r in detail.merged_cells.ranges}
+    assert detail['I14'].value == '권종'
+    assert not any(cell.value in ('등급', '일반석') for row in detail.iter_rows() for cell in row)
     assert_settlement_styles(settlement_path, page.evaluate('window.__expectedSettlement'))
     print('PASS: settlement 30,000 gross / 28,020 payout, XLSX generation')
 
