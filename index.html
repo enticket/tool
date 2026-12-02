@@ -4063,6 +4063,64 @@ function isDistinctSeatGrade(value){
   const label=String(value??"").normalize("NFKC").replace(/\s+/g,"");
   return label!=="" && label!=="일반석";
 }
+// Evaluate the formula shapes emitted by the basic form, including older exports
+// that stored formulas without results. Excel remains free to recalculate them.
+class SettlementCalculationError extends Error {}
+function fillSettlementResults(ws, missing){
+  const active=new Set();
+  function read(ref){
+    const cell=ws[ref];
+    if(!missing.has(ref)){
+      if(cell?.t==='e') throw new Error(ref);
+      return cell?.v ?? 0;
+    }
+    if(active.has(ref)) throw new Error(ref);
+    active.add(ref);
+    const value=evaluate(cell.f);
+    if(typeof value==='number' && !Number.isFinite(value)) throw new Error(ref);
+    cell.v=value;
+    cell.t=typeof value==='number'?'n':typeof value==='boolean'?'b':'s';
+    delete cell.w;
+    active.delete(ref);
+    missing.delete(ref);
+    return value;
+  }
+  function evaluate(expression){
+    const expr=expression.trim();
+    if(/^"[^"]*"$/s.test(expr)) return expr.slice(1,-1);
+    if(expr==='0') return 0;
+    if(/^[A-Z]+\d+$/.test(expr)) return read(expr);
+    let m=expr.match(/^IF\(([A-Z]+\d+)="([^"]*)",\s*("[^"]*"|[A-Z0-9+-]+)(?:,\s*(.*))?\)$/s);
+    if(m) return read(m[1])===m[2]?evaluate(m[3]):(m[4]===undefined?false:evaluate(m[4]));
+    m=expr.match(/^ROUNDDOWN\(([A-Z]+\d+),-1\)$/);
+    if(m) return Math.trunc(Number(read(m[1]))/10)*10;
+    m=expr.match(/^SUM\(([A-Z]+\d+):([A-Z]+\d+)\)$/);
+    if(m){
+      const range=XLSX.utils.decode_range(m[1]+':'+m[2]);
+      const bounds=XLSX.utils.decode_range(ws['!ref']);
+      let sum=0;
+      for(let r=range.s.r;r<=Math.min(range.e.r,bounds.e.r);r++)
+        for(let c=range.s.c;c<=Math.min(range.e.c,bounds.e.c);c++){
+          const value=read(XLSX.utils.encode_cell({r,c}));
+          if(typeof value==='number') sum+=value;
+        }
+      return sum;
+    }
+    if(/^[A-Z]+\d+\*[A-Z]+\d+$/.test(expr)){
+      const [a,b]=expr.split('*');
+      return Number(read(a))*Number(read(b));
+    }
+    if(/^[A-Z]+\d+(?:[+-][A-Z]+\d+)+$/.test(expr)){
+      return expr.match(/[+-]?[A-Z]+\d+/g).reduce((sum,term)=>
+        sum+(term.startsWith('-')?-1:1)*Number(read(term.replace(/^[+-]/,''))),0);
+    }
+    throw new Error(expr);
+  }
+  for(const ref of missing){
+    try{ read(ref); }
+    catch{ throw new SettlementCalculationError(ref+' 셀의 계산 결과를 확인할 수 없습니다. Excel에서 수식을 재계산한 뒤 저장하고 다시 올려 주세요.'); }
+  }
+}
 function buildSettlementWorkbook(data){
 const ws={}, merges=[];
 function row(start,end,value,formula=false){
@@ -4292,6 +4350,7 @@ ws['!rows']=formats.map((role,i)=>{
 });
 ws['!merges']=merges;
 ws['!ref']='A1:AL'+formats.length;
+fillSettlementResults(ws,new Set(Object.keys(ws).filter(ref=>ws[ref].f)));
 ws['!cols']=Array.from({length:38},(_,i)=>({width:({0:3.625,8:5.375,9:4.875,37:3.625})[i]??3.875}));
 const wb=XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb,ws,'정산서');
@@ -5681,30 +5740,38 @@ window.OrigSeal = (function(){
   /* 수식 문자열 내 셀 참조 행번호 +delta (문자열 리터럴은 건너뜀)
      mode 'self'  : 시트 접두어 없는 참조 + 정산서! 접두어 참조를 이동
      mode 'other' : 정산서! 접두어 참조만 이동 */
-  function shiftFormula(text, delta, mode){
-    const parts = text.split(/("(?:[^"]*)"|&quot;[\s\S]*?&quot;)/);
-    const refRe = /(?<![A-Za-z0-9_$.가-힣])((?:'[^']+'|[A-Za-z0-9_.가-힣]+)!)?(\$?)([A-Z]{1,3})(\$?)(\d{1,7})(:(\$?)([A-Z]{1,3})(\$?)(\d{1,7}))?(?![\d(A-Za-z_가-힣])/g;
+  function xmlText(value){
+    const entities={amp:"&",apos:"'",quot:'"',lt:"<",gt:">"};
+    return value.replace(/&(amp|apos|quot|lt|gt|#x[0-9a-fA-F]+|#\d+);/g,(_,key)=>
+      entities[key] ?? String.fromCodePoint(key[1]==="x"?parseInt(key.slice(2),16):Number(key.slice(1))));
+  }
+  function shiftFormula(text, delta, mode, targetName, printArea=false){
+    const decoded=xmlText(text);
+    const parts=decoded.split(/("(?:[^"]|"")*")/);
+    const refRe = /(?<![A-Za-z0-9_$.가-힣])((?:'(?:[^']|'')+'|[A-Za-z0-9_.가-힣]+)!)?(\$?)([A-Z]{1,3})(\$?)(\d{1,7})(:(\$?)([A-Z]{1,3})(\$?)(\d{1,7}))?(?![\d(A-Za-z_가-힣])/g;
     for(let i=0;i<parts.length;i+=2){
       if(!parts[i]) continue;
       parts[i] = parts[i].replace(refRe, (m, pref, d1, col, d2, row, rng, e1, ecol, e2, erow)=>{
         let hit;
-        if(pref){ const nm = pref.slice(0,-1).replace(/^'|'$/g,""); hit = (nm===TARGET_SHEET); }
+        if(pref){ const nm = pref.slice(0,-1).replace(/^'|'$/g,"").replace(/''/g,"'"); hit = (nm.toLowerCase()===targetName.toLowerCase()); }
         else hit = (mode==="self");
         if(!hit) return m;
-        let out = (pref||"") + d1 + col + d2 + (Number(row)+delta);
+        const first=printArea && rng && row==="1" ? 1 : Number(row)+delta;
+        let out = (pref||"") + d1 + col + d2 + first;
         if(rng) out += ":" + e1 + ecol + e2 + (Number(erow)+delta);
         return out;
       });
     }
-    return parts.join("");
+    const shifted=parts.join("");
+    return shifted===decoded ? text : shifted.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   }
   function shiftRangeStr(ref, delta){ // "A1:B5" 또는 "A1"
     return ref.replace(/([A-Z]{1,3})(\d+)/g, (m,c,r)=> c+(Number(r)+delta));
   }
   /* ---------- 대상 시트 XML 변환 ---------- */
-  function transformSheetXml(xml){
+  function transformSheetXml(xml,targetName){
     // 1) 수식 내용 이동 (자기 시트 기준)
-    xml = xml.replace(/(<f\b[^>]*>)([\s\S]*?)(<\/f>)/g, (m,a,body,c)=> a+shiftFormula(body, DELTA, "self")+c);
+    xml = xml.replace(/(<f\b[^>]*>)([\s\S]*?)(<\/f>)/g, (m,a,body,c)=> a+shiftFormula(body, DELTA, "self",targetName)+c);
     // 공유/배열 수식 ref 속성 이동
     xml = xml.replace(/(<f\b[^>]*\bref=")([^"]+)(")/g, (m,a,ref,c)=> a+shiftRangeStr(ref,DELTA)+c);
     // 2) 행/셀 좌표 이동
@@ -5815,7 +5882,7 @@ window.OrigSeal = (function(){
     wb.replace(/<sheet\b([^>]*)\/>/g, (m,attrs)=>{
       const name=(attrs.match(/name="([^"]*)"/)||[])[1];
       const rid=(attrs.match(/r:id="([^"]*)"/)||[])[1];
-      sheets.push({name, rid}); return m;
+      sheets.push({name:xmlText(name), rid}); return m;
     });
     if(!sheets.length) throw new Error("시트를 찾을 수 없습니다.");
     const target = sheets.find(s=>s.name===TARGET_SHEET) || sheets[0];
@@ -5835,7 +5902,7 @@ window.OrigSeal = (function(){
     const sstXml = get("xl/sharedStrings.xml") || "";
     if(/원 본 대 조 필/.test(sx) || /원 본 대 조 필/.test(sstXml)) throw new Error("이미 원본대조필 처리가 된 파일로 보입니다.");
     // 좌표 이동
-    sx = transformSheetXml(sx);
+    sx = transformSheetXml(sx,target.name);
     // 스타일 추가
     const stRes = appendStyles(get("xl/styles.xml"));
     put("xl/styles.xml", stRes.stylesXml);
@@ -5896,7 +5963,7 @@ window.OrigSeal = (function(){
       put("xl/drawings/_rels/drawing"+dn+".xml.rels", dr);
       const drawRid = nextRid(sRels);
       sRels = sRels.replace(/<\/Relationships>/, '<Relationship Id="'+drawRid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing'+dn+'.xml"/></Relationships>');
-      sx = sx.replace(/<\/worksheet>/, '<drawing r:id="'+drawRid+'"/></worksheet>');
+      sx = sx.replace(/<\/worksheet>/, '<drawing xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="'+drawRid+'"/></worksheet>');
       ct = ct.replace(/<\/Types>/, '<Override PartName="/xl/drawings/drawing'+dn+'.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>');
     }
     put(relsPath, sRels);
@@ -5906,16 +5973,15 @@ window.OrigSeal = (function(){
     Object.keys(files).forEach(p=>{
       if(/^xl\/worksheets\/[^/]+\.xml$/.test(p) && p !== sheetPath){
         let x = DEC.decode(files[p]);
-        if(x.indexOf(TARGET_SHEET) !== -1){
-          x = x.replace(/(<f\b[^>]*>)([\s\S]*?)(<\/f>)/g, (m,a,body,c)=> a+shiftFormula(body, DELTA, "other")+c);
-          put(p, x);
-        }
+        const shifted=x.replace(/(<f\b[^>]*>)([\s\S]*?)(<\/f>)/g, (m,a,body,c)=> a+shiftFormula(body, DELTA, "other",target.name)+c);
+        if(shifted!==x) put(p,shifted);
       }
     });
     // ----- workbook.xml: definedNames(인쇄영역 등) 이동 + 전체 재계산 지시 -----
-    wb = wb.replace(/(<definedName\b[^>]*>)([\s\S]*?)(<\/definedName>)/g, (m,a,body,c)=> a+shiftFormula(body, DELTA, "other")+c);
-    // 정산서 인쇄영역 시작행은 1 유지 (배너 포함 출력)
-    wb = wb.replace(new RegExp("("+TARGET_SHEET+"!\\$[A-Z]{1,3}\\$)3(:)","g"), "$11$2");
+    wb = wb.replace(/(<definedName\b[^>]*>)([\s\S]*?)(<\/definedName>)/g, (m,a,body,c)=>{
+      const shifted=shiftFormula(body,DELTA,"other",target.name,/name="_xlnm.Print_Area"/.test(a));
+      return a+shifted+c;
+    });
     if(/<calcPr\b/.test(wb)){
       if(!/fullCalcOnLoad/.test(wb)) wb = wb.replace(/<calcPr\b/, '<calcPr fullCalcOnLoad="1" ');
     } else {
@@ -6026,7 +6092,7 @@ window.OrigSeal = (function(){
     let rid=null;
     wbXml.replace(/<sheet\b([^>]*)\/>/g,(m,a)=>{
       const nm=(a.match(/name="([^"]*)"/)||[])[1];
-      if(nm===sheetName) rid=(a.match(/r:id="([^"]*)"/)||[])[1];
+      if(nm && xmlText(nm)===sheetName) rid=(a.match(/r:id="([^"]*)"/)||[])[1];
       return m;
     });
     let tgt=null;
@@ -6049,6 +6115,15 @@ window.OrigSeal = (function(){
     const wbk = XLSX.read(outBytes, { type:"array", cellStyles:true, cellNF:true });
     const ws = wbk.Sheets[sheetName];
     if(!ws || !ws["!ref"]) throw new Error("시트를 읽을 수 없습니다.");
+    // SheetJS presents an uncached numeric formula as zero. Check the actual XML.
+    const sheetDoc=new DOMParser().parseFromString(sheetXml,"application/xml");
+    const missing=new Set();
+    for(const formula of sheetDoc.getElementsByTagNameNS("*","f")){
+      const cell=formula.parentNode;
+      const result=cell.getElementsByTagNameNS("*","v")[0];
+      if(!result || (!result.textContent && cell.getAttribute("t")!=="str")) missing.add(cell.getAttribute("r"));
+    }
+    fillSettlementResults(ws,missing);
     const rng = XLSX.utils.decode_range(ws["!ref"]);
     const nR = rng.e.r+1, nC = rng.e.c+1;
     const cols = ws["!cols"]||[], rows = ws["!rows"]||[], merges = ws["!merges"]||[];
@@ -6091,7 +6166,7 @@ window.OrigSeal = (function(){
         const fill= xf?SS.fills[xf.fillId]:null;
         if(fill && fill!=="FFFFFF") css+="background:#"+fill+";";
         let txt="";
-        if(cell.v!==undefined && cell.v!==null) txt=(cell.w!==undefined)?cell.w:String(cell.v);
+        if(cell.v!==undefined && cell.v!==null) txt=XLSX.utils.format_cell(cell);
         txt=String(txt).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
         html+='<td'+(sp&&sp.rs>1?' rowspan="'+sp.rs+'"':"")+(sp&&sp.cs>1?' colspan="'+sp.cs+'"':"")+' style="'+css+'">'+txt+'</td>';
       }
@@ -6147,7 +6222,7 @@ window.OrigSeal = (function(){
   }
   function invalidate(){
     previewObserver.disconnect();
-    conversion++; out=null; btnRow.style.display="none"; fnameEl.textContent="";
+    conversion++; out=null; btnPdf.hidden=false; btnRow.style.display="none"; fnameEl.textContent="";
     preview.innerHTML='';
     setStatus(""); updateGate();
   }
@@ -6163,11 +6238,10 @@ window.OrigSeal = (function(){
   }
   async function handleFile(file){
     if(!file) return;
+    invalidate();
     if(!/\.xlsx$/i.test(file.name)){ setStatus("xlsx 파일만 지원합니다. (정산서 원본을 넣어 주세요)", true); return; }
     if(!canUseStamp()){ updateGate(); EnticketUI.alert(window.gdrive.isLocal ? "직인 이미지를 먼저 선택해 주세요." : "로그인 후 허용된 직원 계정에서만 사용할 수 있습니다."); return; }
-    const current = ++conversion;
-    previewObserver.disconnect();
-    out=null; btnRow.style.display="none"; fnameEl.textContent="";
+    const current = conversion;
     preview.innerHTML='<div class="empty">변환 중…</div>';
     try{
       setStatus("도장 이미지 확인 중…");
@@ -6177,7 +6251,19 @@ window.OrigSeal = (function(){
       if(current !== conversion || !canUseStamp()) return;
       const res = OrigSeal.transform(buf, stamp);
       const name = makeName(file.name);
-      const r = OrigSeal.renderHTML(res.bytes, res.sheetName, stamp);
+      let r;
+      try{
+        r=OrigSeal.renderHTML(res.bytes,res.sheetName,stamp);
+      }catch(error){
+        if(!(error instanceof SettlementCalculationError)) throw error;
+        out={bytes:res.bytes,name};
+        preview.textContent=error.message;
+        btnPdf.hidden=true;
+        btnRow.style.display="";
+        fnameEl.textContent=name+".xlsx";
+        setStatus("엑셀 저장 가능 · 미리보기와 PDF에 필요한 수식 결과가 없습니다.",true);
+        return;
+      }
       out = { bytes:res.bytes, sheetName:res.sheetName, name, stamp, html:r.html, widthPx:r.widthPx };
       // 미리보기: 폭에 맞춰 축소 렌더
       const wrap=document.createElement("div"); wrap.className="prev-wrap";
@@ -6220,7 +6306,7 @@ window.OrigSeal = (function(){
     return pdfLibP;
   }
   btnPdf.addEventListener("click", async ()=>{
-    if(!out) return;
+    if(!out?.html) return;
     const pdfOut = out, current = conversion;
     btnPdf.disabled=true; setStatus("PDF 생성 중… (수 초 걸릴 수 있습니다)");
     try{

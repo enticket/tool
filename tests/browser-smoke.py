@@ -8,6 +8,7 @@ import tempfile
 import zipfile
 import urllib.request
 from pathlib import Path
+from openpyxl import load_workbook
 from playwright.sync_api import sync_playwright, expect
 
 TEMP = tempfile.TemporaryDirectory(prefix='enticket-browser-')
@@ -278,6 +279,22 @@ with sync_playwright() as p:
     expect(page.locator('#osealWork')).to_be_visible()
     page.locator('#osealFileInput').set_input_files(settlement_path)
     expect(page.locator('#osealStatus')).to_contain_text('변환 완료')
+    def assert_seal_amounts():
+        preview = page.locator('#osealPreview')
+        for amount in ('30,000', '1,980', '28,020'):
+            expect(preview).to_contain_text(amount)
+    assert_seal_amounts()
+    exported = load_workbook(settlement_path, data_only=True).active
+    assert [exported[ref].value for ref in ('B11','M11','AD5')] == [30000,1980,28020]
+    # Saving with openpyxl clears the formula caches, like older tool exports.
+    legacy = load_workbook(settlement_path)
+    legacy.active.title = '공연장 정산'
+    legacy.create_sheet('요약')['A1'] = "='공연장 정산'!$AD$5"
+    legacy_path = ROOT / 'legacy.xlsx'
+    legacy.save(legacy_path)
+    page.locator('#osealFileInput').set_input_files(legacy_path)
+    expect(page.locator('#osealFname')).to_contain_text('legacy')
+    assert_seal_amounts()
     for width, height in [(320, 740), (740, 320), (1280, 900)]:
         page.set_viewport_size({'width': width, 'height': height})
         wait_for_js(page, """() => {
@@ -291,6 +308,9 @@ with sync_playwright() as p:
         page.locator('#osealDlXlsx').click()
     sealed_path = ROOT / 'sealed.xlsx'
     event.value.save_as(sealed_path)
+    sealed = load_workbook(sealed_path)
+    assert sealed['요약']['A1'].value == "='공연장 정산'!$AD$7"
+    assert '$A$1:' in str(sealed.active.print_area)
     with zipfile.ZipFile(sealed_path) as archive:
         assert any(name.startswith('xl/media/') for name in archive.namelist())
         assert any('원 본 대 조 필' in archive.read(name).decode('utf-8')
@@ -301,6 +321,10 @@ with sync_playwright() as p:
         assert 'PDF 저장 완료' in page.locator('#osealStatus').inner_text(), page.locator('#osealStatus').inner_text()
     event.value.save_as(ROOT / 'sealed.pdf')
     assert (ROOT / 'sealed.pdf').read_bytes().startswith(b'%PDF-')
+    page.locator('#osealFileInput').set_input_files({'name':'wrong.xls','mimeType':'application/vnd.ms-excel','buffer':b''})
+    expect(page.locator('#osealStatus')).to_contain_text('xlsx 파일만')
+    expect(page.locator('#osealBtnRow')).to_be_hidden()
+    expect(page.locator('#osealPreview')).to_be_empty()
     print('PASS: local stamp + generated settlement -> sealed XLSX and PDF')
 
     page.locator('#panel-oseal .ig-footer #osealReset').click()
