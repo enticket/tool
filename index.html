@@ -5771,7 +5771,7 @@ window.OrigSeal = (function(){
   /* ---------- 대상 시트 XML 변환 ---------- */
   function transformSheetXml(xml,targetName){
     // 1) 수식 내용 이동 (자기 시트 기준)
-    xml = xml.replace(/(<f\b[^>]*>)([\s\S]*?)(<\/f>)/g, (m,a,body,c)=> a+shiftFormula(body, DELTA, "self",targetName)+c);
+    xml = xml.replace(/(<f\b[^>]*(?<!\/)>)([^<]*)(<\/f>)/g, (m,a,body,c)=> a+shiftFormula(body, DELTA, "self",targetName)+c);
     // 공유/배열 수식 ref 속성 이동
     xml = xml.replace(/(<f\b[^>]*\bref=")([^"]+)(")/g, (m,a,ref,c)=> a+shiftRangeStr(ref,DELTA)+c);
     // 2) 행/셀 좌표 이동
@@ -5973,7 +5973,7 @@ window.OrigSeal = (function(){
     Object.keys(files).forEach(p=>{
       if(/^xl\/worksheets\/[^/]+\.xml$/.test(p) && p !== sheetPath){
         let x = DEC.decode(files[p]);
-        const shifted=x.replace(/(<f\b[^>]*>)([\s\S]*?)(<\/f>)/g, (m,a,body,c)=> a+shiftFormula(body, DELTA, "other",target.name)+c);
+        const shifted=x.replace(/(<f\b[^>]*(?<!\/)>)([^<]*)(<\/f>)/g, (m,a,body,c)=> a+shiftFormula(body, DELTA, "other",target.name)+c);
         if(shifted!==x) put(p,shifted);
       }
     });

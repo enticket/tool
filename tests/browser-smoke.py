@@ -277,7 +277,20 @@ with sync_playwright() as p:
     stamp_file = {'name':'synthetic-stamp.png','mimeType':'image/png','buffer':base64.b64decode(png)}
     page.locator('#localStampInput').set_input_files(stamp_file)
     expect(page.locator('#osealWork')).to_be_visible()
-    page.locator('#osealFileInput').set_input_files(settlement_path)
+    # Excel stores repeated formulas as a leader and self-closing follower tags.
+    shared_path = ROOT / 'shared-formulas.xlsx'
+    with zipfile.ZipFile(settlement_path) as src, zipfile.ZipFile(shared_path, 'w') as dst:
+        for entry in src.infolist():
+            content = src.read(entry)
+            if entry.filename == 'xl/worksheets/sheet1.xml':
+                for r in range(16, 22):
+                    formula = f'<f>SUM(P{r}:AD{r})</f>'.encode()
+                    assert content.count(formula) == 1
+                    shared = (b'<f t="shared" si="0" ref="AE16:AE21">SUM(P16:AD16)</f>'
+                              if r == 16 else b'<f t="shared" si="0"/>')
+                    content = content.replace(formula, shared)
+            dst.writestr(entry, content)
+    page.locator('#osealFileInput').set_input_files(shared_path)
     expect(page.locator('#osealStatus')).to_contain_text('변환 완료')
     def assert_seal_amounts():
         preview = page.locator('#osealPreview')
