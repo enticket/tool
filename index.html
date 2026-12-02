@@ -4433,7 +4433,11 @@ function writeStyledWorkbook(wb){
     }
     return formats.get(format);
   }
-  function color(tag,value){return node(tag,{rgb:value.rgb,theme:value.theme,indexed:value.indexed,tint:value.tint});}
+  function color(tag,value){
+    // SpreadsheetML stores rgb as four ARGB bytes; our palette supplies opaque RGB.
+    const rgb = /^[0-9a-f]{6}$/i.test(value.rgb) ? 'FF'+value.rgb : value.rgb;
+    return node(tag,{rgb,theme:value.theme,indexed:value.indexed,tint:value.tint});
+  }
   const styleCache=new Map();
   function styleId(style){
     const key=JSON.stringify(style);if(styleCache.has(key))return styleCache.get(key);
@@ -4469,8 +4473,16 @@ function writeStyledWorkbook(wb){
   }
   wb.SheetNames.forEach((name,i)=>{
     const path=`xl/worksheets/sheet${i+1}.xml`,sheet=parser.parseFromString(dec.decode(files[path]),'application/xml');
+    // SheetJS can attach xml:space to formula/value nodes and their parents.
+    // SpreadsheetML permits it on text runs. Removing the attribute preserves textContent.
+    const xmlNs='http://www.w3.org/XML/1998/namespace';
+    for(const el of sheet.querySelectorAll('row, c, f, v')) el.removeAttributeNS(xmlNs,'space');
     for(const cell of sheet.getElementsByTagNameNS(ns,'c')){
-      const style=wb.Sheets[name][cell.getAttribute('r')]?.s;
+      const original=wb.Sheets[name][cell.getAttribute('r')];
+      if(original?.f && original.v == null && cell.getAttribute('t')==='e'){
+        cell.removeAttribute('t');
+      }
+      const style=original?.s;
       if(style&&typeof style==='object')cell.setAttribute('s',styleId(style));
     }
     files[path]=enc.encode(serializer.serializeToString(sheet));

@@ -5,10 +5,17 @@ import xml.etree.ElementTree as ET
 NS = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 
 
+def argb(value):
+    return 'FF' + value if len(value) == 6 else value
+
+
 def assert_settlement_styles(path, expected):
     with zipfile.ZipFile(path) as archive:
         styles = ET.fromstring(archive.read('xl/styles.xml'))
         sheet = ET.fromstring(archive.read('xl/worksheets/sheet1.xml'))
+    for tag in ('row', 'c', 'f', 'v'):
+        assert all('{http://www.w3.org/XML/1998/namespace}space' not in el.attrib
+                   for el in sheet.iterfind('.//s:' + tag, NS)), tag
     cells = {cell.attrib['r']: cell for cell in sheet.findall('.//s:sheetData/s:row/s:c', NS)}
     fonts = styles.find('s:fonts', NS)
     fills = styles.find('s:fills', NS)
@@ -28,11 +35,11 @@ def assert_settlement_styles(path, expected):
             assert font.find('s:name', NS).attrib['val'] == style['font']['name'], ref
             assert float(font.find('s:sz', NS).attrib['val']) == style['font']['sz'], ref
             assert (font.find('s:b', NS) is not None) == style['font'].get('bold', False), ref
-            assert font.find('s:color', NS).attrib['rgb'] == style['font']['color']['rgb'], ref
+            assert font.find('s:color', NS).attrib['rgb'] == argb(style['font']['color']['rgb']), ref
         if 'fill' in style:
             fill = fills[int(xf.attrib['fillId'])].find('s:patternFill', NS)
             assert fill.attrib['patternType'] == style['fill']['patternType'], ref
-            assert fill.find('s:fgColor', NS).attrib['rgb'] == style['fill']['fgColor']['rgb'], ref
+            assert fill.find('s:fgColor', NS).attrib['rgb'] == argb(style['fill']['fgColor']['rgb']), ref
         if 'border' in style:
             border = borders[int(xf.attrib['borderId'])]
             for side, value in style['border'].items():
@@ -41,7 +48,7 @@ def assert_settlement_styles(path, expected):
                 edge = border.find('s:' + side, NS)
                 assert edge.attrib.get('style') == value.get('style'), (ref, side)
                 if value.get('color'):
-                    assert edge.find('s:color', NS).attrib == value['color'], (ref, side)
+                    assert edge.find('s:color', NS).attrib == {key: argb(val) if key == 'rgb' else val for key, val in value['color'].items()}, (ref, side)
         if 'alignment' in style:
             alignment = xf.find('s:alignment', NS)
             for key, value in style['alignment'].items():
@@ -49,6 +56,7 @@ def assert_settlement_styles(path, expected):
         if style.get('numFmt'):
             assert formats[int(xf.attrib['numFmtId'])] == style['numFmt'], ref
         if cell.get('f'):
+            assert xml_cell.get('t') != 'e', ref
             assert xml_cell.find('s:f', NS).text == cell['f'], ref
         checked += 1
     assert checked > 100, checked
