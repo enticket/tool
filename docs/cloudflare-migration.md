@@ -18,7 +18,7 @@
 - 이전 화면과의 호환을 위해 `/verify`, `/stamp`도 유지합니다. 기존 Worker 주소는 그대로이고 `/`는 이제 도구 화면, 상태 확인은 `/healthz`입니다.
 - 정적 파일은 Workers Assets가 제공하고 지정한 API 경로만 서버 코드를 실행합니다. DB나 유료 스토리지는 추가하지 않습니다.
 - Google 토큰과 직원 이메일 허용목록을 확인합니다. Drive 업로드 경로는 종료했습니다. 메일 관련 기능은 제공된 원본에서도 제거된 상태이므로 다시 추가하지 않습니다.
-- 회사 직인은 원본 코드에서 추출해 `cloudflare/.private/stamp-base64.txt`에 보관했습니다. 공개 코드에는 포함하지 않고 새 Worker secret `STAMP_JPEG_B64_1`, `STAMP_JPEG_B64_2`, `STAMP_JPEG_B64_3`로 전달합니다. 원본 복구용 코드도 같은 ignored 디렉터리에 보존했습니다.
+- 회사 직인은 원본 코드에서 추출해 `cloudflare/.private/stamp-base64.txt`에 보관했습니다. 공개 코드에는 포함하지 않고 Worker secret `STAMP_JPEG_B64_1`부터 번호순으로 나누어 전달합니다. 원본 복구용 코드도 같은 ignored 디렉터리에 보존했습니다.
 
 ## 로컬 실행과 확인
 
@@ -54,7 +54,7 @@ python3 tests/cloud-browser.py
 | GOOGLE_CLIENT_SECRET | Drive 업로드 종료로 Worker에서 사용하지 않음 |
 | GOOGLE_REFRESH_TOKEN | Drive 업로드 종료로 Worker에서 사용하지 않음 |
 | ALLOWED_EMAILS | 기존 일반 변수 유지 |
-| STAMP_JPEG_B64_1 / STAMP_JPEG_B64_2 / STAMP_JPEG_B64_3 | 원본 직인을 3개 secret으로 나눠 추가 (각 값 5KB 제한) |
+| STAMP_JPEG_PART_COUNT / STAMP_JPEG_B64_n | 원본 직인을 4096자 단위 이하로 나누어 저장 |
 | MAIL_PUBLISH_KEY / ROUTINE_ID / ROUTINE_TOKEN | 기존 설정을 삭제하지 않음. 현재 코드에서는 사용 안 함 |
 | ALLOWED_ORIGINS | 선택 사항. 기본은 요청 사이트 자체와 `https://enticket.github.io`. 추가 출처만 쉼표로 지정 |
 
@@ -64,7 +64,7 @@ Cloudflare 계정 인증을 환경 설정으로 받아 아래 1~4단계의 배�
 
 1. Cloudflare 인증이 가능한 터미널에서 같은 계정인지 확인합니다 (`npx wrangler whoami`). 필요한 경우 그 터미널에서 `npx wrangler login`을 사용합니다.
 2. 기존 변수/비밀 **이름**을 대시보드에서 확인하고 원본 Worker 버전을 보존합니다. 시크릿 값은 출력하거나 Git에 올리지 않습니다.
-3. `cloudflare` 디렉터리에서 `npm run configure-stamp`를 실행해 비공개 파일을 `STAMP_JPEG_B64_1`, `STAMP_JPEG_B64_2`, `STAMP_JPEG_B64_3` secret으로 올립니다. 이 명령은 실제 계정 설정 변경입니다. 비공개 파일은 다른 체크아웃에 자동 복원되지 않으며, 없으면 원본 Worker에서 직접 추출해야 합니다. 이 스크립트가 직인을 3개 값으로 나눠 한 번에 등록합니다. 이미지 품질은 바뀌지 않습니다.
+3. `cloudflare` 디렉터리에서 `npm run configure-stamp`를 실행해 비공개 파일을 번호를 붙인 Worker secret으로 올립니다. 이 명령은 실제 계정 설정 변경입니다. 비공개 파일은 다른 체크아웃에 자동 복원되지 않으며, 없으면 원본 Worker에서 직접 추출해야 합니다. 이 스크립트가 직인을 크기에 맞춰 나눠 한 번에 등록합니다. 이미지 품질은 바뀌지 않습니다.
 4. `npm run deploy`로 같은 `enticket-drive`에 배포합니다. **기존 실서비스 코드를 교체**하는 명령입니다. `npm run check`는 배포하지 않습니다. 새 화면 주소는 기존 Worker 주소 `https://enticket-drive.enticketai.workers.dev/`입니다.
 5. Google Cloud Console에서 기존 OAuth 앱의 허용 JavaScript origin에 해당 Worker 주소를 등록합니다. `https://enticket.github.io`는 이전 화면 검증이 끝날 때까지 유지합니다. 이 앱은 GIS 팝업 방식을 쓰므로 이 단계에서 별도 callback URL은 추가하지 않습니다.
 6. 새 사이트의 허용 계정 로그인은 사용자 확인을 마쳤습니다. 각 종류 Drive 저장과 회사 Drive 권한은 실제 사용자 확인 전입니다. 직인은 사용자 요청에 따라 현 상태로 둡니다.

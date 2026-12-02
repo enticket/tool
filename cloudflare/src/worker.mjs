@@ -221,9 +221,9 @@ export default {
         return json(await result.json(), result.status, cors);
       }
       if (route === '/stamp') {
-        // Worker secrets have a 5 KB per-value limit; preserve the original
-        // image by reassembling three private chunks only after authorization.
-        const stamp = [env.STAMP_JPEG_B64_1, env.STAMP_JPEG_B64_2, env.STAMP_JPEG_B64_3];
+        const count = Number(env.STAMP_JPEG_PART_COUNT ?? 3);
+        if (!Number.isInteger(count) || count < 3 || count > 10) throw new ApiError('stamp_not_configured', 503);
+        const stamp = Array.from({ length: count }, (_, i) => env['STAMP_JPEG_B64_' + (i + 1)]);
         if (!stamp.every(part => typeof part === 'string' && part.length > 0))
           throw new ApiError('stamp_not_configured', 503);
         return json({ ok: true, by: email, mime: 'image/jpeg', b64: stamp.join('') }, 200, cors);

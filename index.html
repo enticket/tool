@@ -5825,8 +5825,8 @@ window.OrigSeal = (function(){
     r1cells += `<c r="AH1" s="${xf.R}"/><c r="AI1" s="${xf.L}"/><c r="AJ1" s="${xf.M}"/><c r="AK1" s="${xf.R}"/>`;
     let r2cells = "";
     for(let n=colToNum("Y"); n<=colToNum("AK"); n++) r2cells += `<c r="${numToCol(n)}2" s="${xf.T}"/>`;
-    return `<row r="1" spans="25:37" ht="64.5" customHeight="1" thickBot="1">${r1cells}</row>`
-         + `<row r="2" spans="25:37" ht="30" customHeight="1" thickBot="1">${r2cells}</row>`;
+    return `<row r="1" spans="25:37" ht="63.75" customHeight="1" thickBot="1">${r1cells}</row>`
+         + `<row r="2" spans="25:37" ht="16.5" customHeight="1" thickBot="1">${r2cells}</row>`;
   }
   /* ---------- 인쇄 설정 보장 (A4 세로, 너비 맞춤) ---------- */
   function ensurePageSetup(xml){
@@ -5861,13 +5861,13 @@ window.OrigSeal = (function(){
   }
   /* ---------- 도장 드로잉 anchor (예시 파일과 동일 좌표: AI1 영역) ---------- */
   function stampAnchorXml(){
-    return '<xdr:oneCellAnchor><xdr:from><xdr:col>34</xdr:col><xdr:colOff>64994</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>49575</xdr:rowOff></xdr:from>'
+    return '<xdr:oneCellAnchor><xdr:from><xdr:col>34</xdr:col><xdr:colOff>67236</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>44824</xdr:rowOff></xdr:from>'
       + '<xdr:ext cx="720000" cy="720000"/>'
       + '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="{ID}" name="엔티켓 도장"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr>'
       + '<xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="{RID}" cstate="print">'
       + '<a:clrChange><a:clrFrom><a:srgbClr val="FFFFFF"/></a:clrFrom><a:clrTo><a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr></a:clrTo></a:clrChange>'
       + '</a:blip><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>'
-      + '<xdr:spPr><a:xfrm><a:off x="9959788" y="49575"/><a:ext cx="720000" cy="720000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>'
+      + '<xdr:spPr><a:xfrm><a:off x="9959788" y="44824"/><a:ext cx="720000" cy="720000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>'
       + '</xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
   }
   /* ---------- 메인 변환 ---------- */
@@ -6125,6 +6125,12 @@ window.OrigSeal = (function(){
     }
     fillSettlementResults(ws,missing);
     const rng = XLSX.utils.decode_range(ws["!ref"]);
+    const printArea=wbk.Workbook?.Names?.find(n=>n.Name==="_xlnm.Print_Area" && n.Sheet===wbk.SheetNames.indexOf(sheetName));
+    const area=printArea?.Ref?.match(/!\$?A\$?1:\$?([A-Z]+)\$?(\d+)$/);
+    if(area){
+      rng.e.r=Math.min(rng.e.r,Number(area[2])-1);
+      rng.e.c=Math.min(rng.e.c,colToNum(area[1])-1);
+    }
     const nR = rng.e.r+1, nC = rng.e.c+1;
     const cols = ws["!cols"]||[], rows = ws["!rows"]||[], merges = ws["!merges"]||[];
     const colW=[];
@@ -6150,10 +6156,11 @@ window.OrigSeal = (function(){
         const exf= sp ? (xfOf(sp.er,sp.ec)||xf) : xf;
         const bd= xf?SS.borders[xf.borderId]||{}:{};
         const ebd= exf?SS.borders[exf.borderId]||{}:{};
-        let css="border-top:"+(bd.top||"1px solid transparent")+";border-left:"+(bd.left||"1px solid transparent")
-              +";border-right:"+((ebd.right||bd.right)||"1px solid transparent")+";border-bottom:"+((ebd.bottom||bd.bottom)||"1px solid transparent")+";";
+        let css="padding:0 1px;line-height:1.15;box-sizing:border-box;border-top:"+(bd.top||"none")+";border-left:"+(bd.left||"none")
+              +";border-right:"+((ebd.right||bd.right)||"none")+";border-bottom:"+((ebd.bottom||bd.bottom)||"none")+";";
         const f= xf?SS.fonts[xf.fontId]||{}:{};
         css+="font-size:"+(f.sz||11)+"pt;";
+        if(f.name && /^[\p{L}\p{N} -]+$/u.test(f.name)) css+="font-family:'"+f.name+"',sans-serif;";
         if(f.bold) css+="font-weight:bold;";
         if(f.italic) css+="font-style:italic;";
         if(f.underline) css+="text-decoration:underline;";
@@ -6164,26 +6171,36 @@ window.OrigSeal = (function(){
         css+="vertical-align:"+((al.v||"bottom").replace("center","middle"))+";";
         css+= al.wrap ? "white-space:pre-wrap;word-break:break-all;overflow:hidden;" : "white-space:pre;overflow:visible;";
         const fill= xf?SS.fills[xf.fillId]:null;
-        if(fill && fill!=="FFFFFF") css+="background:#"+fill+";";
+        css+="background:#"+(fill||"FFFFFF")+";";
         let txt="";
         if(cell.v!==undefined && cell.v!==null) txt=XLSX.utils.format_cell(cell);
         txt=String(txt).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+        // Excel accounting formats use a repeated space between the currency and value.
+        if(typeof cell.v==="number" && cell.z?.includes("* ") && /^\s*-?₩/.test(txt)){
+          const parts=txt.trim().match(/^(-?₩)\s*(.*)$/);
+          if(parts) txt='<span style="display:flex;justify-content:space-between;padding:0 3px"><span>'+parts[1]+'</span><span>'+parts[2]+'</span></span>';
+        }
         html+='<td'+(sp&&sp.rs>1?' rowspan="'+sp.rs+'"':"")+(sp&&sp.cs>1?' colspan="'+sp.cs+'"':"")+' style="'+css+'">'+txt+'</td>';
       }
       html+="</tr>";
     }
     // 도장 오버레이 (드로잉 anchor와 동일: AI열 시작 + colOff)
     let leftPx=0; for(let c=0;c<34&&c<nC;c++) leftPx+=colW[c];
-    leftPx+=Math.round(64994/9525);
-    const topPx=Math.round(49575/9525), wPx=Math.round(720000/9525), hPx=Math.round(720000/9525);
+    leftPx+=Math.round(67236/9525);
+    const topPx=Math.round(44824/9525), wPx=Math.round(720000/9525), hPx=Math.round(720000/9525);
     let stampImg="";
     if(stampBytes){
       let bin=""; for(let i=0;i<stampBytes.length;i++) bin+=String.fromCharCode(stampBytes[i]);
       stampImg='<img src="data:image/jpeg;base64,'+btoa(bin)+'" style="position:absolute;left:'+leftPx+'px;top:'+topPx+'px;width:'+wPx+'px;height:'+hPx+'px;mix-blend-mode:multiply;">';
     }
     const wrap='<div class="oseal-sheet" style="position:relative;width:'+totalW+'px;background:#fff;font-family:\'나눔고딕\',\'Nanum Gothic\',\'Malgun Gothic\',sans-serif;color:#000;line-height:1.25;box-sizing:border-box;">'
-      +'<table style="border-collapse:collapse;table-layout:fixed;width:'+totalW+'px">'+html+'</table>'+stampImg+'</div>';
-    return { html: wrap, widthPx: totalW };
+      +'<table style="border-collapse:separate;border-spacing:0;table-layout:fixed;width:'+totalW+'px">'+html+'</table>'+stampImg+'</div>';
+    const margins=sheetDoc.getElementsByTagNameNS("*","pageMargins")[0];
+    const marginMm=(side,fallback)=>margins?.hasAttribute(side)?Number(margins.getAttribute(side))*25.4:fallback;
+    return { html: wrap, widthPx: totalW, margins:{
+      top:marginMm("top",19.05), bottom:marginMm("bottom",19.05),
+      left:marginMm("left",6.35), right:marginMm("right",6.35)
+    }};
   }
   return { transform, renderHTML };
 })();
@@ -6264,7 +6281,7 @@ window.OrigSeal = (function(){
         setStatus("엑셀 저장 가능 · 미리보기와 PDF에 필요한 수식 결과가 없습니다.",true);
         return;
       }
-      out = { bytes:res.bytes, sheetName:res.sheetName, name, stamp, html:r.html, widthPx:r.widthPx };
+      out = { bytes:res.bytes, sheetName:res.sheetName, name, stamp, html:r.html, widthPx:r.widthPx, margins:r.margins };
       // 미리보기: 폭에 맞춰 축소 렌더
       const wrap=document.createElement("div"); wrap.className="prev-wrap";
       wrap.innerHTML=r.html;
@@ -6336,12 +6353,12 @@ window.OrigSeal = (function(){
         const pdf=new jsPDF({ unit:"mm", format:"a4", orientation:"portrait" });
         const pw=pdf.internal.pageSize.getWidth();   // 210mm
         const ph=pdf.internal.pageSize.getHeight();  // 297mm
-        const margin=6;
-        const availW=pw-margin*2, availH=ph-margin*2;
+        const margins=pdfOut.margins;
+        const availW=pw-margins.left-margins.right, availH=ph-margins.top-margins.bottom;
         // A4 한 장에 전부 들어가도록 가로·세로 중 더 제약되는 축 기준 축소 (엑셀 fitToPage와 동일 개념)
         const ratio=Math.min(availW/canvas.width, availH/canvas.height);
         const drawW=canvas.width*ratio, drawH=canvas.height*ratio;
-        const x=(pw-drawW)/2, y=margin;
+        const x=margins.left+(availW-drawW)/2, y=margins.top;
         pdf.addImage(canvas.toDataURL("image/jpeg",0.95), "JPEG", x, y, drawW, drawH, undefined, "FAST");
         pdf.save(pdfOut.name+".pdf");
       } finally { host.remove(); }

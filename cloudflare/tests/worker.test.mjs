@@ -86,10 +86,12 @@ test('non-POST and malformed multipart rejected', async () => {
 // The real stamp is never imported into tests or public source.
 test('private stamp splitting respects Cloudflare limits and preserves every byte', async () => {
   const { stampSecrets } = await import('../scripts/stamp-secrets.mjs');
-  const source = '/9j/' + 'A'.repeat(10868);
-  const chunks = stampSecrets(source);
-  assert.deepEqual(Object.keys(chunks), ['STAMP_JPEG_B64_1', 'STAMP_JPEG_B64_2', 'STAMP_JPEG_B64_3']);
-  assert.equal(Object.values(chunks).join(''), source);
-  assert.ok(Object.values(chunks).every(s => s.length <= 4096));
-  assert.throws(() => stampSecrets('/9j/' + 'A'.repeat(13000)));
+  for (const length of [10868, 18764]) {
+    const source = '/9j/' + 'A'.repeat(length);
+    const { STAMP_JPEG_PART_COUNT, ...parts } = stampSecrets(source);
+    assert.equal(Number(STAMP_JPEG_PART_COUNT), Object.keys(parts).length);
+    assert.equal(Object.values(parts).join(''), source);
+    assert.ok(Object.values(parts).every(s => s.length <= 4096));
+  }
+  assert.throws(() => stampSecrets('/9j/' + 'A'.repeat(40960)));
 });
