@@ -858,8 +858,8 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 .bar { display: flex; flex-wrap: wrap; gap: var(--spacing-10); align-items: center; margin-bottom: var(--spacing-16); }
 .count { font-size: var(--font-size-13); color: var(--txt-black-darker); }
 #sessions .node-title { margin-inline-end: auto; }
-#addSession { width: 26px; height: 26px; padding: 0; }
-@media (max-width: 720px) { #addSession { width: 44px; height: 44px; } }
+#sessions .round-action { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; background: transparent; color: var(--txt-black-darker); cursor: pointer; }
+@media (max-width: 720px) { #sessions .round-action { width: 44px; height: 44px; } }
 .note { font-size: var(--font-size-13); line-height: var(--line-height-18); color: var(--txt-black-darker); margin-bottom: var(--spacing-10); }
 .collapsed { display: none; }
 /* ── 이미지 변환 ── */
@@ -1639,7 +1639,7 @@ window.ICO = {
     <!-- 회차 노드 -->
     <div id="sessions">
       <div class="node" inert>
-        <div class="node-head"><div class="node-title">회차 1</div><button type="button" class="btn ghost" id="addSession" aria-label="회차 추가" title="회차 추가"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+        <div class="node-head"><div class="node-title">회차 1</div><button type="button" class="round-action" id="addSession" aria-label="회차 추가" title="회차 추가"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
         <div class="channels">
           <div class="channel">
             <div class="ch-head"><div class="ch-name">엔티켓</div><button type="button" class="ch-eye" aria-label="엔티켓 정산에 포함"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-seat-eye"/></svg></button></div>
@@ -4665,9 +4665,9 @@ function renderValidationCard(result) {
       node.setAttribute("role","group");
       node.setAttribute("aria-label",`회차 ${i+1}`);
       node.innerHTML=`<div class="node-head"><div class="node-title">회차 ${i+1}</div>
-        ${i>0?`<button type="button" class="node-del" aria-label="회차 ${i+1} 삭제">삭제</button>`:""}</div><div class="channels"></div>`;
+        ${i>0?`<button type="button" class="node-del round-action" aria-label="회차 ${i+1} 삭제" title="회차 ${i+1} 삭제">${ICO.close}</button>`:""}</div><div class="channels"></div>`;
       if(i>0) node.querySelector(".node-del").addEventListener("click",()=>removeSession(s.id));
-      if(i===sessions.length-1) node.querySelector(".node-head").appendChild(addSessionButton);
+      else node.querySelector(".node-head").appendChild(addSessionButton);
       const chWrap=node.querySelector(".channels");
       CHANNELS.forEach(ch=>chWrap.appendChild(buildChannel(s,ch)));
       sessionsEl.appendChild(node);
