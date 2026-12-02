@@ -143,19 +143,17 @@ with sync_playwright() as p:
     price_mode = page.get_by_role('switch', name='금액별 정산')
     table = page.locator('#output table')
     headers = table.locator('thead tr').first.locator('th')
-    assert headers.all_text_contents()[1:4] == ['공연일시', '권종', '판매(원)']
-    expect(table.get_by_role('columnheader', name='등급', exact=True)).to_have_count(0)
-    expect(table.locator('tr.total td').first).to_have_attribute('colspan','4')
-    expect(table).not_to_contain_text('일반석')
+    assert headers.all_text_contents()[1:5] == ['공연일시', '등급', '권종', '판매(원)']
     expected_order = [
-        ['할인',1000], ['단체',4000], ['일반',4000], ['일반',3000],
-        ['일반',4000], ['일반',6000], ['일반',8000],
+        ['VIP','할인',1000], ['R석','단체',4000], ['R석','일반',4000], ['R석','일반',3000],
+        ['S석','일반',4000], ['A석','일반',6000], ['일반석','일반',8000],
     ]
     detail_rows = table.locator('tbody tr:not(.total)')
     def preview_order():
         return detail_rows.evaluate_all("""rows => rows.map(row => {
           const type = row.querySelector('td.l');
-          return [type.textContent, Number(type.nextElementSibling.textContent.replace(/[₩,]/g,''))];
+          return [type.previousElementSibling.textContent, type.textContent,
+                  Number(type.nextElementSibling.textContent.replace(/[₩,]/g,''))];
         })""")
     assert preview_order() == expected_order
     boundaries = table.locator('tr.grade-start')
@@ -201,13 +199,9 @@ with sync_playwright() as p:
     encoded = base64.b64encode(settlement_path.read_bytes()).decode()
     exported_order = page.evaluate("""([encoded,count])=>{
       const wb = XLSX.read(encoded,{type:'base64'}), sheet = wb.Sheets[wb.SheetNames[0]];
-      return Array.from({length:count},(_,i)=>['I','M'].map(col=>sheet[col+(16+i)].v));
+      return Array.from({length:count},(_,i)=>['H','J','M'].map(col=>sheet[col+(16+i)].v));
     }""", [encoded,len(expected_order)])
     assert exported_order == expected_order
-    detail = load_workbook(settlement_path).active
-    assert {'D14:H15', 'I14:L15'} <= {str(r) for r in detail.merged_cells.ranges}
-    assert detail['I14'].value == '권종'
-    assert not any(cell.value in ('등급', '일반석') for row in detail.iter_rows() for cell in row)
     assert_settlement_styles(settlement_path, page.evaluate('window.__expectedSettlement'))
     print('PASS: settlement 30,000 gross / 28,020 payout, XLSX generation')
 
@@ -225,6 +219,40 @@ with sync_playwright() as p:
     assert multi['M21'].border.top.style == 'medium' and multi['M21'].border.top.color.rgb == 'FF92D050'
     assert multi['M20'].border.bottom.style is None and multi.row_dimensions[20].height == 17.25
     price_mode.uncheck()
+
+    from io import BytesIO
+    from openpyxl import Workbook
+    def upload_grade(round_node, grade):
+        book = Workbook()
+        book.active.append(['권종', '판매가격', '수량', '좌석등급'])
+        book.active.append(['일반', 10000, 2, grade])
+        buf = BytesIO()
+        book.save(buf)
+        filename = f'{grade or "미지정"}.xlsx'
+        round_node.locator('input[type=file]').first.set_input_files({
+            'name':filename, 'mimeType':file['mimeType'], 'buffer':buf.getvalue()})
+        expect(round_node.locator('.ch-drop.loaded')).to_contain_text(filename)
+
+    def download_grade_sheet():
+        with page.expect_download() as event:
+            page.locator('#genSettlement').click()
+        return load_workbook(BytesIO(Path(event.value.path()).read_bytes())).active
+
+    upload_grade(page.locator('#sessions .node').first, '일반석')
+    upload_grade(second, None)
+    grade_header = table.get_by_role('columnheader', name='등급', exact=True)
+    expect(grade_header).to_have_count(0)
+    expect(table.locator('tr.total td').first).to_have_attribute('colspan','4')
+    basic = download_grade_sheet()
+    assert basic['I14'].value == '권종' and basic['I16'].value == '일반'
+    assert {'D14:H15', 'I14:L15'} <= {str(r) for r in basic.merged_cells.ranges}
+    upload_grade(second, '2층')
+    expect(grade_header).to_have_count(1)
+    assert table.locator('td.seat-grade').all_text_contents() == ['일반석','2층']
+    graded = download_grade_sheet()
+    assert [graded[f'H{r}'].value for r in (14,16,17)] == ['등급','일반석','2층']
+    second.locator('.ch-eye').first.click()
+    expect(grade_header).to_have_count(0)
 
     page.locator('[data-tab="oseal"]').click()
     expect(page.locator('#osealWork')).to_be_hidden()

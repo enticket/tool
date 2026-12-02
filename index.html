@@ -682,6 +682,9 @@ tbody tr:hover td { background: var(--bg-grey-lighter); }
 @container (max-width: 920px) {
   #output th, #output td { padding: 6px 4px; }
   #output th { white-space: normal; word-break: keep-all; }
+  #output td.seat-grade {
+    white-space: normal; overflow-wrap: anywhere;
+  }
   #output td.l { width: 20%; max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   #output .session-time { display: block; }
 }
@@ -4039,6 +4042,10 @@ function writeRosterFile(sheetName,aoa,widths){
 // Format-only resources extracted from the basic settlement form. The archive contains
 // the Excel style table, its theme and one style-index row per layout role, with no cell values.
 const settlementFormatBytes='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';
+function isDistinctSeatGrade(value){
+  const label=String(value??"").normalize("NFKC").replace(/\s+/g,"");
+  return label!=="" && label!=="일반석";
+}
 function buildSettlementWorkbook(data){
 const ws={}, merges=[];
 function row(start,end,value,formula=false){
@@ -4084,9 +4091,14 @@ row('AC11','AF11','=PLACEHOLDER',true);
 row('AG11','AK11','=IF(Z5="청구금액",M11+Q11,IF(Z5="지급금액",B11-M11-Q11))',true);
 // ================= 3) 2.회차·등급별 판매내역 (13행~) =================
 row('B13','AK13',data.priceOnly?'2. 회차 및 금액별 판매내역':'2. 회차 및 등급별 판매내역');
-const dateEndCol=data.priceOnly?'L':'H';
+const showGrade=!data.priceOnly && data.rounds.some(rd=>rd.items.some(it=>isDistinctSeatGrade(it.grade)));
+const dateEndCol=data.priceOnly?'L':showGrade?'G':'H';
+const ticketCol=showGrade?'J':'I';
 row('B14','C15','회차'); row('D14',dateEndCol+'15','공연일시');
-if(!data.priceOnly) row('I14','L15','권종');
+if(!data.priceOnly){
+  if(showGrade) row('H14','I15','등급');
+  row(ticketCol+'14','L15','권종');
+}
 row('M14','O15','판매(원)');
 row('P14','AD14','예매처별 판매수(장)'); row('AE14','AG14','총판매수(장)'); row('AE15','AG15',''); row('AH14','AK15','총판매금액(원)');
 // 채널 배치 규칙: 예매처(온라인)는 왼쪽 슬롯부터, 현장판매는 항상 맨 끝(슬롯4=AB)
@@ -4110,7 +4122,10 @@ data.rounds.forEach((rd,ri)=>{
     // 회차·공연일시: 행별 가로병합, 값은 첫 행에만 (세로병합 안 함 - 원본 방식)
     row(`B${r}`,`C${r}`, idx===0?(ri+1):'');
     row(`D${r}`,dateEndCol+r, idx===0?rd.dt:'');
-    if(!data.priceOnly) row(`I${r}`,`L${r}`,it.name);
+    if(!data.priceOnly){
+      if(showGrade) row(`H${r}`,`I${r}`,it.grade);
+      row(ticketCol+r,`L${r}`,it.name);
+    }
     row(`M${r}`,`O${r}`,it.price);
     const ch=[['P','R'],['S','U'],['V','X'],['Y','AA'],['AB','AD']];
     // 채널별 판매수를 규칙 슬롯에 배치
@@ -4124,7 +4139,7 @@ data.rounds.forEach((rd,ri)=>{
     const ends=idx===rd.items.length-1 && rd!==populated[populated.length-1];
     let format=16;
     if(starts) format=ends?'roundSingle':'roundStart';
-    else if(it.gradeStart) format=ends?'gradeEnd':'gradeStart';
+    else if(showGrade && it.gradeStart) format=ends?'gradeEnd':'gradeStart';
     else if(ends) format='roundEnd';
     detailFormats.push(format);
     r++;
@@ -4247,8 +4262,10 @@ ws['!rows']=formats.map((role,i)=>{
   const styles=templates[role].slice();
   // The basic form uses D:H for date/time and I:L for ticket type.
   // Preserve the two endpoints of each merged cell when reallocating columns.
-  if(data.priceOnly && i>=13 && i<15+detailFormats.length)
-    styles.splice(3,9,styles[3],...Array(7).fill(styles[4]),styles[7]);
+  if(i>=13 && i<15+detailFormats.length){
+    if(data.priceOnly) styles.splice(3,9,styles[3],...Array(7).fill(styles[4]),styles[7]);
+    else if(showGrade) styles.splice(3,9,...[3,4,5,7,8,11,8,9,11].map(col=>styles[col]));
+  }
   for(let col=0;col<styles.length;col++){
     const ref=XLSX.utils.encode_cell({r:i,c:col});
     if(!ws[ref]) ws[ref]={t:'s',v:''};
@@ -4852,20 +4869,22 @@ function renderValidationCard(result) {
   }
   function recompute(){
     window.__stRows=aggregate(sessions);
-    renderOutput();
+    renderOutput(window.__stRows.some(row=>isDistinctSeatGrade(row.등급)));
     mergeEl.hidden = priceMode.checked;
     if (!priceMode.checked) renderMerge(window.__stRows);
     updateSettlementLive();   // 정산 미리보기 갱신
   }
-  function renderOutput(){
+  function renderOutput(showGrade){
     const withData=sessions.filter(sessionHasData);
     if(!withData.length){ outputEl.innerHTML=''; return; }
     const money=n=>`₩${won(n)}`;
     const dash=v=>v?won(v):"-";
     const showTicketDetails=!priceMode.checked;
+    const totalLabelCols=3+Number(showTicketDetails)+Number(showGrade);
     let thead=`<thead>
       <tr>
         <th rowspan="2">회차</th><th rowspan="2">공연일시</th>
+        ${showGrade?'<th rowspan="2">등급</th>':''}
         ${showTicketDetails?'<th rowspan="2" class="l">권종</th>':''}
         <th rowspan="2">판매(원)</th>
         <th colspan="3">예매처별 판매수(장)</th>
@@ -4882,15 +4901,16 @@ function renderValidationCard(result) {
       rows.forEach((r,ri)=>{
         const amt=r.가격*r.합계;
         g.엔티켓+=r.엔티켓; g.예술회관+=r.예술회관; g.폐쇄몰+=r.폐쇄몰; g.합계+=r.합계; g.금액+=amt;
-        body+=r.gradeStart ? '<tr class="grade-start">' : "<tr>";
+        body+=showGrade && r.gradeStart ? '<tr class="grade-start">' : "<tr>";
         if(ri===0){ body+=`<td class="c" rowspan="${rows.length}">${idx}</td><td class="c" rowspan="${rows.length}">${esc(dt).replace(/ (\d{2}:\d{2})$/, ' <span class="session-time">$1</span>')}</td>`; }
+        if(showGrade) body+=`<td class="seat-grade">${esc(r.등급)}</td>`;
         if(showTicketDetails) body+=`<td class="l" title="${esc(r.권종)}">${esc(r.권종)}</td>`;
         body+=`<td>${money(r.가격)}</td>`;
         body+=`<td>${dash(r.엔티켓)}</td><td>${dash(r.예술회관)}</td><td>${dash(r.폐쇄몰)}</td>`;
         body+=`<td>${won(r.합계)}</td><td>${money(amt)}</td></tr>`;
       });
     });
-    let total=`<tr class="total"><td colspan="${showTicketDetails?4:3}">계</td><td>${dash(g.엔티켓)}</td><td>${dash(g.예술회관)}</td><td>${dash(g.폐쇄몰)}</td><td>${won(g.합계)}</td><td>${money(g.금액)}</td></tr>`;
+    let total=`<tr class="total"><td colspan="${totalLabelCols}">계</td><td>${dash(g.엔티켓)}</td><td>${dash(g.예술회관)}</td><td>${dash(g.폐쇄몰)}</td><td>${won(g.합계)}</td><td>${money(g.금액)}</td></tr>`;
     // 초대·홀딩 처리 현황 안내
     const sp=specialGradeStats(withData);
     let note="";
@@ -5031,7 +5051,7 @@ function renderValidationCard(result) {
       const dt=sessionDateTime(s);
       const rows=aggregate([s]);
       const items=rows.map(r=>({
-        gradeStart:r.gradeStart, name:r.권종, price:r.가격,
+        grade:r.등급, gradeStart:r.gradeStart, name:r.권종, price:r.가격,
         s:[r.엔티켓, r.예술회관, r.폐쇄몰, null],   // 현장판매 빈 칸 (엑셀에서 수동 기입)
       }));
       return { dt: dt?parseDateTime(dt):null, items };
