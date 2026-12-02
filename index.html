@@ -4209,8 +4209,8 @@ const eStart=r;
 for(const [,item,sub,charge] of etcRows){
   row(`B${r}`,`E${r}`,item);
   row(`F${r}`,`I${r}`,sub);
-  row(`J${r}`,`M${r}`,charge.단가??'');
-  row(`N${r}`,`P${r}`,charge.수량||'');
+  row(`J${r}`,`M${r}`,charge.단가 ?? 0);
+  row(`N${r}`,`P${r}`,charge.수량 ?? 0);
   row(`Q${r}`,`AG${r}`,'');
   row(`AH${r}`,`AK${r}`,`J${r}*N${r}`,true);
   r++;
