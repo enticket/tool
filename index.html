@@ -4655,9 +4655,27 @@ function renderValidationCard(result) {
     CHANNELS.forEach(ch=>obj.channels[ch]=emptyChannel());
     sessions.push(obj); renderSessions(); recompute();
   }
-  function removeSession(id){
-    sessions=sessions.filter(s=>s.id!==id);
-    if(!sessions.length) makeSession(); else { renderSessions(); recompute(); }
+  function removeSession(id,node){
+    const nextIndex=sessions.findIndex(s=>s.id===id);
+    const height=node.offsetHeight;
+    const returnFocus=node.contains(document.activeElement);
+    sessions.splice(nextIndex,1);
+    renderSessions();
+    recompute();
+    if(returnFocus) addSessionButton.focus({preventScroll:true});
+    if(!matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+
+    // Keep only the visual card around while closing the gap. Totals already reflect the deletion.
+    node.inert=true;
+    node.setAttribute("aria-hidden","true");
+    node.style.overflow="hidden";
+    node.classList.remove("round-added");
+    sessionsEl.insertBefore(node,sessionsEl.children[nextIndex] || null);
+    const exit=node.animate([
+      {height:height+"px",opacity:1,transform:"translateY(0)"},
+      {height:"0px",paddingBlock:"0px",borderBlockWidth:"0px",marginTop:"0px",opacity:0,transform:"translateY(6px)"}
+    ],{duration:180,easing:"ease-out",fill:"forwards"});
+    exit.onfinish=exit.oncancel=()=>node.remove();
   }
   function moveChannel(src,dst){
     if(src.sid===dst.sid && src.ch===dst.ch) return;
@@ -4675,7 +4693,7 @@ function renderValidationCard(result) {
       node.setAttribute("aria-label",`회차 ${i+1}`);
       node.innerHTML=`<div class="node-head"><div class="node-title">회차 ${i+1}</div>
         ${i>0?`<button type="button" class="node-del round-action" aria-label="회차 ${i+1} 삭제" title="회차 ${i+1} 삭제"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>`:""}</div><div class="channels"></div>`;
-      if(i>0) node.querySelector(".node-del").addEventListener("click",()=>removeSession(s.id));
+      if(i>0) node.querySelector(".node-del").addEventListener("click",()=>removeSession(s.id,node));
       else node.querySelector(".node-head").appendChild(addSessionButton);
       const chWrap=node.querySelector(".channels");
       CHANNELS.forEach(ch=>chWrap.appendChild(buildChannel(s,ch)));
