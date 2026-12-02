@@ -4018,164 +4018,70 @@ function writeRosterFile(sheetName,aoa,widths){
 })();
 // ===== 정산서 레시피 빌더 =====
 // ============================================================
-// 트라이보울 정산서 빌더 (브라우저용)
+// 엔티켓 기본양식 정산서 빌더 (브라우저용)
 // buildSettlementWorkbook(data) → SheetJS workbook 반환
 // ============================================================
+// Format-only resources extracted from the basic settlement form. The archive contains
+// the Excel style table, its theme and one style-index row per layout role, with no cell values.
+const settlementFormatBytes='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';
 function buildSettlementWorkbook(data){
-// ============ 트라이보울 정산서 전체 재생성 레시피 ============
-// 헤더 ~ 4번 표 전체, 회차·권종 가변 동적 생성
-// ---- 색 팔레트 (원본 추출, 테마색 tint 해소) ----
-const FILL = {
-  gray:   'D9D9D9',  // 항목 라벨 헤더 (theme0 tint-0.15)
-  purple: 'CCC1DA',  // 1.요약 헤더 (theme7 tint0.6)
-  green:  'CCFFCC',  // 2.표 헤더
-  greenL: 'D7E4BD',  // 총판매수/금액 강조 (theme6 tint0.6)
-  white:  'FFFFFF',
-  yellow: 'FFFF99',  // 3.수수료 헤더
-  cyan:   'CCFFFF',  // 4.기타거래 헤더
-};
-// ---- 숫자서식 ----
-const F = {
-  won:  '_-"₩"* #,##0_-;\\-"₩"* #,##0_-;_-"₩"* "-"_-;_-@_-',
-  won1: '_-"₩"* #,##0.0_-;\\-"₩"* #,##0.0_-;_-"₩"* "-"_-;_-@_-',
-  wonS: '"₩"#,##0',
-  num:  '_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-',
-  numU: '#,##0_ ',
-  pct:  '0.00%',
-  dt:   'yyyy/mm/dd hh:mm',
-};
-const thin = { style: 'thin', color: { rgb: '000000' } };
-const med  = { style: 'medium', color: { rgb: '000000' } };
-const thick= { style: 'thick', color: { rgb: '000000' } };
-const B = (l,r,t,b) => ({ left:l, right:r, top:t, bottom:b });
-const allThin = B(thin,thin,thin,thin);
-// 영역별 테두리 색
-const BC = { head:'A6A6A6', sum:'9933FF', t2:'92D050', t3:'FFCC00', t4:'8EB4E3' };
-function thinC(rgb){ return { style:'thin', color:{ rgb } }; }
-function allThinC(rgb){ const t=thinC(rgb); return B(t,t,t,t); }
-let curBC = null;  // 현재 영역 테두리 색 (null이면 검정)
-function S(o={}) {
-  let border;
-  if (o.border) border = o.border;
-  else if (o.bc) border = allThinC(o.bc);
-  else if (curBC) border = allThinC(curBC);
-  else border = allThin;
-  const s = {
-    font: { name: o.font||'나눔고딕', sz: o.sz||10, bold: !!o.bold, color:{rgb:o.color||'000000'} },
-    alignment: { horizontal: o.h||'center', vertical: o.v||'center', wrapText: !!o.wrap },
-    border,
-  };
-  if (o.shrinkToFit) s.alignment.shrinkToFit = true;
-  if (o.fill) s.fill = { patternType:'solid', fgColor:{rgb:o.fill} };
-  if (o.fmt) s.numFmt = o.fmt;
-  return s;
+const ws={}, merges=[];
+function row(start,end,value,formula=false){
+  if(start!==end) merges.push(XLSX.utils.decode_range(start+':'+end));
+  if(formula) ws[start]={t:'n',f:String(value).replace(/^=/,'')};
+  else if(value instanceof Date) ws[start]={t:'n',v:25569+(value.getTime()-value.getTimezoneOffset()*60000)/86400000};
+  else ws[start]={t:typeof value==='number'?'n':'s',v:value??''};
 }
-// ---------- 시트 빌더 ----------
-const COL = {}; 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((l,i)=>COL[l]=i);
-['AA','AB','AC','AD','AE','AF','AG','AH','AI','AJ','AK','AL'].forEach((l,i)=>COL[l]=26+i);
-const ws = {}; const merges = [];
-function M(a,b){ const A=XLSX.utils.decode_cell(a),Bc=XLSX.utils.decode_cell(b); merges.push({s:{r:A.r,c:A.c},e:{r:Bc.r,c:Bc.c}}); }
-function excelDate(d){ return (d.getTime()/86400000) + 25569 - (d.getTimezoneOffset()/1440); }
-// SheetJS의 f 속성은 선행 '='를 받지 않음 (붙으면 출력 시 '=='로 중복됨)
-function fClean(v){ return (typeof v==='string' && v[0]==='=') ? v.slice(1) : v; }
-function put(addr,v,style,isF){
-  let cell;
-  if(isF){ cell={t:'n',f:fClean(v),s:style}; }
-  else if(v instanceof Date){ cell={t:'n',v:excelDate(v),s:style}; }
-  else { cell={t:(typeof v==='number'?'n':'s'),v:(v==null?'':v),s:style}; }
-  ws[addr]=cell;
-}
-function row(addr1,addr2,v,style,isF){
-  const A=XLSX.utils.decode_cell(addr1), Bc=XLSX.utils.decode_cell(addr2);
-  const bd=style.border||allThin;
-  const inner=bd.left||thin;  // 내부 경계도 외곽과 같은 색 사용
-  const single=(A.r===Bc.r&&A.c===Bc.c);
-  for(let R=A.r;R<=Bc.r;R++) for(let Cc=A.c;Cc<=Bc.c;Cc++){
-    const ref=XLSX.utils.encode_cell({r:R,c:Cc});
-    const isFirst=(R===A.r&&Cc===A.c);
-    const s={
-      font: Object.assign({},style.font),
-      alignment: Object.assign({},style.alignment),
-    };
-    if(style.fill) s.fill=Object.assign({},style.fill);
-    if(style.numFmt) s.numFmt=style.numFmt;
-    // 외곽 방향엔 지정 테두리, 내부 경계엔 같은 색 thin
-    s.border={
-      left:  Cc===A.c ? bd.left  : inner,
-      right: Cc===Bc.c? bd.right : inner,
-      top:   R===A.r ? bd.top   : inner,
-      bottom:R===Bc.r? bd.bottom: inner,
-    };
-    if(isFirst){
-      if(isF) ws[ref]={t:'n',f:fClean(v),s};
-      else if(v instanceof Date) ws[ref]={t:'n',v:excelDate(v),s};
-      else ws[ref]={t:(typeof v==='number'?'n':'s'),v:(v==null?'':v),s};
-    } else {
-      ws[ref]={t:'s',v:'',s};
-    }
-  }
-  if(!single) M(addr1,addr2);
-}
-// ================= 1) 헤더 (1~7행) =================
-curBC=null;  // 헤더 내부선은 검정, 외곽 thick만 회색(후처리)
-// 제목: 위만 medium 검정, 좌우는 흰색(구분선 안 보이게)
-const whiteThin={style:'thin',color:{rgb:'FFFFFF'}};
-const titleB = B(whiteThin,whiteThin,med,whiteThin);
-row('B1','Q1','㈜엔엔터테인먼트  ',S({sz:26,bold:true,h:'right',border:titleB}));
-row('R1','U1','판 매',S({sz:26,bold:true,border:titleB}));
-row('V1','AK1','정  산  서',S({sz:26,bold:true,h:'left',border:titleB}));
-const lbl = (a,b,t)=>row(a,b,t,S({fill:FILL.gray}));
-const val = (a,b,t,o={})=>row(a,b,t,S(Object.assign({},o)));
-lbl('B2','E2','공연명'); val('F2','Y2',data.공연명);
-row('Z2','AC2','정산문의',S({fill:FILL.gray})); row('AD2','AK2','E-mail: enticket@daum.net\nTEL: 1588-2341',S({wrap:true}));
-lbl('B3','E3','공연일시'); val('F3','M3',data.공연일시,{wrap:true});
-row('N3','Q3','담당자',S({fill:FILL.gray})); row('R3','Y3',data.담당자,S());
-row('Z3','AC3','청구문의',S({fill:FILL.gray})); row('AD3','AK3','E-mail: enticket@daum.net\nTEL: 1588-2341',S({wrap:true}));
-lbl('B4','E4','공연장소'); val('F4','M4',data.공연장소);
-row('N4','Q4','E-mail',S({fill:FILL.gray})); row('R4','Y4',data.email,S({font:'나눔고딕',sz:11}));
-row('Z4','AC4','지급계좌',S({fill:FILL.gray})); row('AD4','AK4','',S({wrap:true}));
-lbl('B5','E5','기획사명'); val('F5','M5',data.기획사명);
-row('N5','Q5','연락처',S({fill:FILL.gray})); row('R5','Y5',data.연락처,S());
-row('Z5','AC5','지급금액',S({fill:FILL.gray,font:'나눔고딕'})); row('AD5','AK5','=AG11',S({fmt:F.won,border:B(thin,thin,thin,thick)}),true);
-const whiteB=B(whiteThin,whiteThin,whiteThin,whiteThin);
-row('B6','AK6','* 원 단위 절사',S({font:'나눔고딕',sz:9,h:'right',fill:'FFFFFF',border:whiteB,color:'FF0000'}));
-row('B7','AK7','=IF(Z4="지급계좌", "정산내역 이상 있으시면 반드시 연락바랍니다. 확인하시고 메일`회신` 주셔야 지급처리가 가능합니다. \n회신주실때 결제계좌 확인 부탁드립니다. 공연 종료 후 10일이내에 정산됩니다.","")',S({font:'나눔고딕',sz:9,h:'left',wrap:true,fill:'FFFFFF',border:whiteB}),true);
+row('B1','Q1','㈜엔엔터테인먼트  ');
+row('R1','U1','판 매');
+row('V1','AK1','정  산  서');
+row('B2','E2','공연명'); row('F2','Y2',data.공연명);
+row('Z2','AC2','정산문의'); row('AD2','AK2','E-mail: enticket@daum.net\nTEL: 1588-2341');
+row('B3','E3','공연일시'); row('F3','M3',data.rounds.length===1 && data.rounds[0].dt ? data.rounds[0].dt : data.공연일시);
+row('N3','Q3','담당자'); row('R3','Y3',data.담당자);
+row('Z3','AC3','청구문의'); row('AD3','AK3','E-mail: enticket@daum.net\nTEL: 1588-2341');
+row('B4','E4','공연장소'); row('F4','M4',data.공연장소);
+row('N4','Q4','E-mail'); row('R4','Y4',data.email);
+row('Z4','AC4','지급계좌'); row('AD4','AK4','');
+row('B5','E5','기획사명'); row('F5','M5',data.기획사명);
+row('N5','Q5','연락처'); row('R5','Y5',data.연락처);
+row('Z5','AC5','지급금액'); row('AD5','AK5','=AG11',true);
+row('B6','AK6','* 원 단위 절사');
+row('B7','AK7','=IF(Z4="지급계좌", "정산내역 이상 있으시면 반드시 연락바랍니다. 확인하시고 메일`회신` 주셔야 지급처리가 가능합니다. \n회신주실때 결제계좌 확인 부탁드립니다. 공연 종료 후 10일이내에 정산됩니다.","")',true);
 // ================= 2) 1.정산요약정보 (8~11행) =================
-curBC=BC.sum;
-row('B8','AK8','1. 정산요약정보',S({font:'나눔고딕',h:'left',fill:'FFFFFF',border:whiteB,color:'0000FF'}));
-row('B9','H10','=IF(Z5="청구금액","총판매금액(원)",IF(Z5="지급금액","(a)총판매금액(원)"))',S({fill:FILL.purple}),true);
-row('I9','L10','총판매매수(장)',S({fill:FILL.purple}));
-row('M9','P10','=IF(Z5="청구금액","(a)판매수수료(원)",IF(Z5="지급금액","(b)판매수수료(원)"))',S({fill:FILL.purple}),true);
-row('Q9','AF9','=IF(Z5="청구금액","(b)기타거래내역(원)",IF(Z5="지급금액","(c)기타거래내역(원)"))',S({fill:FILL.purple}),true);
-row('AG9','AK10','=IF(Z5="청구금액","(a+b)청구금액(원)",IF(Z5="지급금액","(a-b-c)지급금액(원)"))',S({fill:FILL.purple}),true);
-row('Q10','T10','총계',S({fill:FILL.purple}));
-row('U10','X10','발권수수료',S({fill:FILL.purple}));
-row('Y10','AB10','현장지원',S({fill:FILL.purple}));
-row('AC10','AF10','기타',S({fill:FILL.purple}));
-row('B11','H11','=PLACEHOLDER',S({fill:FILL.white,fmt:F.wonS}),true);
-row('I11','L11','=PLACEHOLDER',S({fill:FILL.white,fmt:F.won}),true);
-row('M11','P11','=PLACEHOLDER',S({fill:FILL.white,fmt:F.won}),true);
-row('Q11','T11','=U11+Y11+AC11',S({fill:FILL.white,fmt:F.won}),true);
-row('U11','X11','=PLACEHOLDER',S({fill:FILL.white,fmt:F.won}),true);
-row('Y11','AB11','=PLACEHOLDER',S({fill:FILL.white,fmt:F.won}),true);
-row('AC11','AF11','=PLACEHOLDER',S({fill:FILL.white,fmt:F.won}),true);
-row('AG11','AK11','=IF(Z5="청구금액",M11+Q11,IF(Z5="지급금액",B11-M11-Q11))',S({fill:FILL.white,fmt:F.won}),true);
+row('B8','AK8','1. 정산요약정보');
+row('B9','H10','=IF(Z5="청구금액","총판매금액(원)",IF(Z5="지급금액","(a)총판매금액(원)"))',true);
+row('I9','L10','총판매매수(장)');
+row('M9','P10','=IF(Z5="청구금액","(a)판매수수료(원)",IF(Z5="지급금액","(b)판매수수료(원)"))',true);
+row('Q9','AF9','=IF(Z5="청구금액","(b)기타거래내역(원)",IF(Z5="지급금액","(c)기타거래내역(원)"))',true);
+row('AG9','AK10','=IF(Z5="청구금액","(a+b)청구금액(원)",IF(Z5="지급금액","(a-b-c)지급금액(원)"))',true);
+row('Q10','T10','총계');
+row('U10','X10','발권수수료');
+row('Y10','AB10','현장지원');
+row('AC10','AF10','기타');
+row('B11','H11','=PLACEHOLDER',true);
+row('I11','L11','=PLACEHOLDER',true);
+row('M11','P11','=PLACEHOLDER',true);
+row('Q11','T11','=U11+Y11+AC11',true);
+row('U11','X11','=PLACEHOLDER',true);
+row('Y11','AB11','=PLACEHOLDER',true);
+row('AC11','AF11','=PLACEHOLDER',true);
+row('AG11','AK11','=IF(Z5="청구금액",M11+Q11,IF(Z5="지급금액",B11-M11-Q11))',true);
 // ================= 3) 2.회차·등급별 판매내역 (13행~) =================
-curBC=BC.t2;
-row('B13','AK13',data.priceOnly?'2. 회차 및 금액별 판매내역':'2. 회차 및 등급별 판매내역',S({font:'나눔고딕',h:'left',fill:'FFFFFF',border:whiteB,color:'0000FF'}));
-const gh=(a,b,t)=>row(a,b,t,S({fill:FILL.green,font:'나눔고딕'}));
-const dateEndCol=data.priceOnly?'L':'G';
-gh('B14','C15','회차'); gh('D14',dateEndCol+'15','공연일시');
+row('B13','AK13',data.priceOnly?'2. 회차 및 금액별 판매내역':'2. 회차 및 등급별 판매내역');
+const showGrade=!data.priceOnly && data.rounds.some(rd=>rd.items.some(it=>it.grade));
+const dateEndCol=data.priceOnly?'L':showGrade?'G':'H';
+const ticketCol=showGrade?'J':'I';
+row('B14','C15','회차'); row('D14',dateEndCol+'15','공연일시');
 if(!data.priceOnly){
-  gh('H14','I15','등급');
-  gh('J14','L15','권종');
+  if(showGrade) row('H14','I15','등급');
+  row(ticketCol+'14','L15','권종');
 }
-gh('M14','O15','판매(원)');
-gh('P14','AD14','예매처별 판매수(장)'); gh('AE14','AG15','총판매수(장)'); gh('AH14','AK15','총판매금액(원)');
+row('M14','O15','판매(원)');
+row('P14','AD14','예매처별 판매수(장)'); row('AE14','AG14','총판매수(장)'); row('AE15','AG15',''); row('AH14','AK15','총판매금액(원)');
 // 채널 배치 규칙: 예매처(온라인)는 왼쪽 슬롯부터, 현장판매는 항상 맨 끝(슬롯4=AB)
 const ONSITE='현장판매';
 const onlineCh=data.channels.filter(c=>c!==ONSITE);
-const hasOnsite=data.channels.includes(ONSITE);
 // 슬롯 인덱스 매핑: [엔티켓,놀티켓,...]→0,1,2,3 / 현장판매→4
 const slotOf=(chName)=>{
   if(chName===ONSITE) return 4;
@@ -4183,81 +4089,75 @@ const slotOf=(chName)=>{
 };
 const chCols=[['P','R'],['S','U'],['V','X'],['Y','AA'],['AB','AD']];
 // 채널 헤더 (가변, 규칙 적용)
-data.channels.forEach((ch)=>{ const sl=slotOf(ch); gh(chCols[sl][0]+'15',chCols[sl][1]+'15',ch); });
-for(let i=0;i<5;i++){ if(!data.channels.some(ch=>slotOf(ch)===i)) gh(chCols[i][0]+'15',chCols[i][1]+'15',' '); }
+data.channels.forEach((ch)=>{ const sl=slotOf(ch); row(chCols[sl][0]+'15',chCols[sl][1]+'15',ch); });
+for(let i=0;i<5;i++){ if(!data.channels.some(ch=>slotOf(ch)===i)) row(chCols[i][0]+'15',chCols[i][1]+'15',' '); }
 let r=16; const tStart=r;
-const roundEndRows=[];
+const detailFormats=[];
+const populated=data.rounds.filter(rd=>rd.items.length);
+
 data.rounds.forEach((rd,ri)=>{
-  const rs=r;
   rd.items.forEach((it,idx)=>{
     // 회차·공연일시: 행별 가로병합, 값은 첫 행에만 (세로병합 안 함 - 원본 방식)
-    row(`B${r}`,`C${r}`, idx===0?(ri+1):'', S({fill:FILL.greenL}));
-    row(`D${r}`,dateEndCol+r, idx===0?rd.dt:'', S({fill:FILL.greenL,fmt:F.dt,shrinkToFit:!data.priceOnly}));
+    row(`B${r}`,`C${r}`, idx===0?(ri+1):'');
+    row(`D${r}`,dateEndCol+r, idx===0?rd.dt:'');
     if(!data.priceOnly){
-      row(`H${r}`,`I${r}`,it.grade,S({fill:FILL.greenL,shrinkToFit:true}));
-      row(`J${r}`,`L${r}`,it.name,S({fill:FILL.greenL,h:'left',shrinkToFit:true}));
+      if(showGrade) row(`H${r}`,`I${r}`,it.grade);
+      row(ticketCol+r,`L${r}`,it.name);
     }
-    row(`M${r}`,`O${r}`,it.price,S({fill:FILL.greenL,fmt:F.won}));
+    row(`M${r}`,`O${r}`,it.price);
     const ch=[['P','R'],['S','U'],['V','X'],['Y','AA'],['AB','AD']];
     // 채널별 판매수를 규칙 슬롯에 배치
     const slotVals=[null,null,null,null,null];
     data.channels.forEach((c,i)=>{ const v=it.s[i]; slotVals[slotOf(c)]=(v===null||v===undefined)?null:v; });
-    for(let i=0;i<5;i++) row(`${ch[i][0]}${r}`,`${ch[i][1]}${r}`, slotVals[i]==null?'':slotVals[i], S({fill:FILL.greenL,fmt:F.num}));
-    row(`AE${r}`,`AG${r}`,`SUM(P${r}:AD${r})`,S({fill:FILL.greenL,fmt:F.num}),true);
-    if(it.fixedAmount!=null) row(`AH${r}`,`AK${r}`,it.fixedAmount,S({fill:FILL.greenL,fmt:F.wonS}));
-    else row(`AH${r}`,`AK${r}`,`M${r}*AE${r}`,S({fill:FILL.greenL,fmt:F.wonS}),true);
-    if(it.gradeStart){
-      for(let col=COL.H; col<=COL.AK; col++){
-        ws[XLSX.utils.encode_cell({r:r-1,c:col})].s.border.top={style:'thin',color:{rgb:'555555'}};
-      }
-    }
+    for(let i=0;i<5;i++) row(`${ch[i][0]}${r}`,`${ch[i][1]}${r}`, slotVals[i]==null?'':slotVals[i]);
+    row(`AE${r}`,`AG${r}`,`SUM(P${r}:AD${r})`,true);
+    if(it.fixedAmount!=null) row(`AH${r}`,`AK${r}`,it.fixedAmount);
+    else row(`AH${r}`,`AK${r}`,`M${r}*AE${r}`,true);
+    const starts=idx===0 && rd!==populated[0];
+    const ends=idx===rd.items.length-1 && rd!==populated[populated.length-1];
+    let format=16;
+    if(starts) format=ends?'roundSingle':'roundStart';
+    else if(it.gradeStart) format=ends?'gradeEnd':'gradeStart';
+    else if(ends) format='roundEnd';
+    detailFormats.push(format);
     r++;
   });
-  roundEndRows.push(r-1);  // 이 회차의 마지막 행
 });
-// 회차 구분선: 마지막 회차 제외, 각 회차 끝 행 bottom을 medium 초록
-const medGreen={style:'medium',color:{rgb:BC.t2}};
-for(let i=0;i<roundEndRows.length-1;i++){
-  const er=roundEndRows[i];
-  for(let Cc=COL.B;Cc<=COL.AK;Cc++){
-    const ref=XLSX.utils.encode_cell({r:er-1,c:Cc});  // er은 1-base, 0-base는 er-1
-    if(ws[ref]){ if(!ws[ref].s) ws[ref].s={}; if(!ws[ref].s.border) ws[ref].s.border={}; ws[ref].s.border.bottom=medGreen; }
-  }
-}
 const tEnd=r-1;
+function sumBlock(left,first,right,last){
+  return first<=last ? `SUM(${left}${first}:${right}${last})` : '0';
+}
 // 계행
-row(`B${r}`,`O${r}`,'계',S());
+row(`B${r}`,`O${r}`,'계');
 [['P','R'],['S','U'],['V','X'],['Y','AA'],['AB','AD']].forEach(([a,b])=>
-  row(`${a}${r}`,`${b}${r}`,`SUM(${a}${tStart}:${b}${tEnd})`,S({fmt:F.num}),true));
-row(`AE${r}`,`AG${r}`,`SUM(AE${tStart}:AG${tEnd})`,S({fmt:F.num}),true);
-row(`AH${r}`,`AK${r}`,`SUM(AH${tStart}:AK${tEnd})`,S({fmt:F.wonS}),true);
+  row(`${a}${r}`,`${b}${r}`,sumBlock(a,tStart,b,tEnd),true));
+row(`AE${r}`,`AG${r}`,sumBlock('AE',tStart,'AG',tEnd),true);
+row(`AH${r}`,`AK${r}`,sumBlock('AH',tStart,'AK',tEnd),true);
 const calcRow=r; r++;
 // 정산외발권
-row(`B${r}`,`H${r}`,'정산 외 발권',S({h:'center'}));
-row(`I${r}`,`AD${r}`,'초대좌석권',S({h:'center'}));
-row(`AE${r}`,`AG${r}`,data.초대좌석권,S({fmt:F.num}));
-row(`AH${r}`,`AK${r}`,'',S());
+row(`B${r}`,`H${r}`,'정산 외 발권');
+row(`I${r}`,`AD${r}`,'초대좌석권');
+row(`AE${r}`,`AG${r}`,data.초대좌석권);
+row(`AH${r}`,`AK${r}`,'');
 const inviteRow=r; r++;
-row(`B${r}`,`AD${r}`,'총발권수(총판매수+정산외발권)',S({h:'center',fill:'EBF1DE'}));
-row(`AE${r}`,`AG${r}`,'',S({fmt:F.num,fill:'EBF1DE'}));  // 원본은 공란 (AH칸에만 값)
+row(`B${r}`,`AD${r}`,'총발권수(총판매수+정산외발권)');
+row(`AE${r}`,`AG${r}`,'');  // 원본은 공란 (AH칸에만 값)
 // 원본 구조: 총발권수 행은 AH열에 =AE28+AE29
-row(`AH${r}`,`AK${r}`,`AE${calcRow}+AE${inviteRow}`,S({fmt:F.numU}),true);
-const totalIssueRow=r; r+=2;
+row(`AH${r}`,`AK${r}`,`AE${calcRow}+AE${inviteRow}`,true);
+r+=2;
 // ================= 4) 3.수수료 내역 =================
-curBC=BC.t3;
-row(`B${r}`,`AK${r}`,'3. 수수료 내역',S({font:'나눔고딕',h:'left',fill:'FFFFFF',border:whiteB,color:'0000FF'})); r++;
-const yh=(a,b,t,f)=>row(a,b,t,S({fill:FILL.yellow,font:f||'나눔고딕'}));
+row(`B${r}`,`AK${r}`,'3. 수수료 내역'); r++;
 // 33~34행 헤더
-yh(`B${r}`,`D${r+1}`,'구분'); yh(`E${r}`,`H${r+1}`,'단가(원)'); yh(`I${r}`,`K${r+1}`,'수수료율');
-yh(`L${r}`,`Z${r}`,'예매처별 판매수(장)','나눔고딕');
-yh(`AA${r}`,`AC${r+1}`,'총판매수(장)','나눔고딕'); yh(`AD${r}`,`AG${r+1}`,'총판매금액(원)','나눔고딕');
-yh(`AH${r}`,`AK${r+1}`,'수수료 합계(원)');
+row(`B${r}`,`D${r+1}`,'구분'); row(`E${r}`,`H${r+1}`,'단가(원)'); row(`I${r}`,`K${r+1}`,'수수료율');
+row(`L${r}`,`Z${r}`,'예매처별 판매수(장)');
+row(`AA${r}`,`AC${r}`,'총판매수(장)'); row(`AA${r+1}`,`AC${r+1}`,''); row(`AD${r}`,`AG${r+1}`,'총판매금액(원)');
+row(`AH${r}`,`AK${r+1}`,'수수료 합계(원)');
 // 34행: 채널명 (예매처별 판매수 하위), 슬롯 규칙 적용
 const feeCh=[['L','N'],['O','Q'],['R','T'],['U','W'],['X','Z']];
 const fr2=r+1;
-data.channels.forEach((c)=>{ const sl=slotOf(c); row(`${feeCh[sl][0]}${fr2}`,`${feeCh[sl][1]}${fr2}`,c,S({fill:FILL.yellow,font:'나눔고딕'})); });
-for(let i=0;i<5;i++){ if(!data.channels.some(c=>slotOf(c)===i)) row(`${feeCh[i][0]}${fr2}`,`${feeCh[i][1]}${fr2}`,' ',S({fill:FILL.yellow,font:'나눔고딕'})); }
-const feeHeadRow=r; r+=2;
+data.channels.forEach((c)=>{ const sl=slotOf(c); row(`${feeCh[sl][0]}${fr2}`,`${feeCh[sl][1]}${fr2}`,c); });
+for(let i=0;i<5;i++){ if(!data.channels.some(c=>slotOf(c)===i)) row(`${feeCh[i][0]}${fr2}`,`${feeCh[i][1]}${fr2}`,' '); }
+r+=2;
 // 권종별 수수료 행: 고유 단가별로 집계 (원본은 단가별 1행)
 const priceMap={};
 data.rounds.forEach(rd=>rd.items.forEach(it=>{
@@ -4268,133 +4168,95 @@ data.rounds.forEach(rd=>rd.items.forEach(it=>{
 const fStart=r;
 const prices=Object.values(priceMap).sort((a,b)=>b.price-a.price);
 prices.forEach(p=>{
-  row(`B${r}`,`D${r}`,'',S());
+  row(`B${r}`,`D${r}`,'');
   // 차액 행은 단가=금액(fixedAmount), 일반 행은 권종 단가
   const unitPrice = p.fixedAmount!=null ? p.fixedAmount : p.price;
-  row(`E${r}`,`H${r}`,unitPrice,S({fmt:F.won}));
-  row(`I${r}`,`K${r}`,data.수수료율,S({fmt:F.pct}));
-  feeCh.forEach((cc,i)=>{ const used=data.channels.some(c=>slotOf(c)===i); row(`${cc[0]}${r}`,`${cc[1]}${r}`, used?p.ch[i]:'', S({fmt:F.num})); });
-  row(`AA${r}`,`AC${r}`,`SUM(L${r}:Z${r})`,S({fmt:F.num}),true);
-  if(p.fixedAmount!=null) row(`AD${r}`,`AG${r}`,p.fixedAmount,S({fmt:F.won}));
-  else row(`AD${r}`,`AG${r}`,`E${r}*AA${r}`,S({fmt:F.won}),true);
-  row(`AH${r}`,`AK${r}`,`AD${r}*I${r}`,S({fmt:F.won1}),true);
+  row(`E${r}`,`H${r}`,unitPrice);
+  row(`I${r}`,`K${r}`,data.수수료율);
+  feeCh.forEach((cc,i)=>{ const used=data.channels.some(c=>slotOf(c)===i); row(`${cc[0]}${r}`,`${cc[1]}${r}`, used?p.ch[i]:''); });
+  row(`AA${r}`,`AC${r}`,`SUM(L${r}:Z${r})`,true);
+  if(p.fixedAmount!=null) row(`AD${r}`,`AG${r}`,p.fixedAmount);
+  else row(`AD${r}`,`AG${r}`,`E${r}*AA${r}`,true);
+  row(`AH${r}`,`AK${r}`,`AD${r}*I${r}`,true);
   r++;
 });
 const fEnd=r-1;
-row(`B${r}`,`Z${r}`,'총계',S({fill:FILL.yellow}));
-row(`AA${r}`,`AC${r}`,`SUM(AA${fStart}:AC${fEnd})`,S({fill:FILL.yellow,fmt:F.num}),true);
-row(`AD${r}`,`AG${r}`,`SUM(AD${fStart}:AG${fEnd})`,S({fill:FILL.yellow,fmt:F.won}),true);
-row(`AH${r}`,`AK${r}`,`SUM(AH${fStart}:AK${fEnd})`,S({fill:FILL.yellow,fmt:F.won1}),true);
+row(`B${r}`,`Z${r}`,'총계');
+row(`AA${r}`,`AC${r}`,sumBlock('AA',fStart,'AC',fEnd),true);
+row(`AD${r}`,`AG${r}`,sumBlock('AD',fStart,'AG',fEnd),true);
+row(`AH${r}`,`AK${r}`,sumBlock('AH',fStart,'AK',fEnd),true);
 const feeTotalRow=r; r+=2;
 // ================= 5) 4.기타거래내역 =================
-curBC=BC.t4;
-row(`B${r}`,`AK${r}`,'4. 기타거래내역',S({font:'나눔고딕',h:'left',fill:'FFFFFF',border:whiteB,color:'0000FF'})); r++;
-const ch4=(a,b,t)=>row(a,b,t,S({fill:FILL.cyan}));
-ch4(`B${r}`,`E${r}`,'항목'); ch4(`F${r}`,`I${r}`,'세목'); ch4(`J${r}`,`M${r}`,'단가(원)');
-ch4(`N${r}`,`P${r}`,'수량'); ch4(`Q${r}`,`AG${r}`,'내역'); ch4(`AH${r}`,`AK${r}`,'금액(원)');
+row(`B${r}`,`AK${r}`,'4. 기타거래내역'); r++;
+row(`B${r}`,`E${r}`,'항목'); row(`F${r}`,`I${r}`,'세목'); row(`J${r}`,`M${r}`,'단가(원)');
+row(`N${r}`,`P${r}`,'수량'); row(`Q${r}`,`AG${r}`,'내역'); row(`AH${r}`,`AK${r}`,'금액(원)');
 r++;
+const charges=data.기타거래;
+const onsite=[['현장판매',charges.현장판매],['현장배부',charges.현장배부]];
+const activeOnsite=onsite.filter(([name,entry])=>entry.수량 || entry.단가!==(name==='현장판매'?44000:33000));
+if(!activeOnsite.length) activeOnsite.push(onsite[0]);
 const etcRows=[
-  ['현장판매','1회',data.기타거래.현장판매],
-  ['현장배부','1회',data.기타거래.현장배부],
-  ['발권료','지정석',data.기타거래.발권료지정],
-  [null,'비지정석',data.기타거래.발권료비지정],
-  [null,' ',null],
-  ['기타','MMS문자홍보',data.기타거래.MMS],
-  [null,'무료공연등록비',data.기타거래.무료등록],
+  ...activeOnsite.map(([name,entry],i)=>[48,i?'':'현장지원',name+' 1회',entry]),
+  [49,'발 권  료','지정석',charges.발권료지정],
+  [50,'','비지정석(교환권)',charges.발권료비지정],
+  [51,'기      타','MMS문자홍보',charges.MMS],
+  [52,'','무료공연등록비',charges.무료등록],
+  [53,'','택배발송비',{단가:5000}],
+  [54,'','',{}],
+  [55,'','',{}]
 ];
 const eStart=r;
-const etcRowPos={};
-etcRows.forEach(([item,sub,d])=>{
-  const key = item==='현장판매'?'현장판매':item==='현장배부'?'현장배부':sub==='지정석'?'발권료지정':sub==='비지정석'?'발권료비지정':sub==='MMS문자홍보'?'MMS':sub==='무료공연등록비'?'무료등록':null;
-  if(key) etcRowPos[key]=r;
-  row(`B${r}`,`E${r}`,item||'',S({h:'center'}));
-  row(`F${r}`,`I${r}`,sub,S());
-  if(d){
-    row(`J${r}`,`M${r}`,d.단가,S({fmt:F.won}));
-    row(`N${r}`,`P${r}`,d.수량||0,S({fmt:F.num}));
-    row(`Q${r}`,`AG${r}`,'',S());
-    row(`AH${r}`,`AK${r}`,`J${r}*N${r}`,S({fmt:F.won}),true);
-  } else {
-    row(`J${r}`,`M${r}`,' ',S()); row(`N${r}`,`P${r}`,'',S());
-    row(`Q${r}`,`AG${r}`,'',S()); row(`AH${r}`,`AK${r}`,' ',S());
-  }
+for(const [,item,sub,charge] of etcRows){
+  row(`B${r}`,`E${r}`,item);
+  row(`F${r}`,`I${r}`,sub);
+  row(`J${r}`,`M${r}`,charge.단가??'');
+  row(`N${r}`,`P${r}`,charge.수량||'');
+  row(`Q${r}`,`AG${r}`,'');
+  row(`AH${r}`,`AK${r}`,`J${r}*N${r}`,true);
   r++;
-});
+}
 const eEnd=r-1;
-row(`B${r}`,`AG${r}`,'합계',S({fill:FILL.cyan}));
-row(`AH${r}`,`AK${r}`,`SUM(AH${eStart}:AK${eEnd})`,S({fill:FILL.cyan,fmt:F.won}),true);
+row(`B${r}`,`AG${r}`,'합계');
+row(`AH${r}`,`AK${r}`,`SUM(AH${eStart}:AK${eEnd})`,true);
 // ---- 플레이스홀더 → 실제 동적 행번호 치환 ----
 ws['B11'].f = `AH${calcRow}`;                          // 총판매금액 = 2번 계행
 ws['I11'].f = `AE${calcRow}`;                          // 총판매매수 = 2번 계행
 ws['M11'].f = `ROUNDDOWN(AH${feeTotalRow},-1)`;        // 판매수수료 = 3번 총계(절사)
-ws['U11'].f = `AH${etcRowPos.발권료지정}+AH${etcRowPos.발권료비지정}`;  // 발권수수료
-ws['Y11'].f = `AH${etcRowPos.현장판매}+AH${etcRowPos.현장배부}`;       // 현장지원
-ws['AC11'].f = `AH${etcRowPos.MMS}+AH${etcRowPos.무료등록}`;          // 기타
-// ---- 헤더 박스(2~5행) 바깥 둘레 (원본 그대로: 좌·상·하 회색thick, 우 검정thin) ----
-const thickGray={style:'thick',color:{rgb:BC.head}};
-const medBlack={style:'medium',color:{rgb:'000000'}};
-const thinBlack={style:'thin',color:{rgb:'000000'}};
-function setBorder(ref,side,style){
-  if(!ws[ref]) ws[ref]={t:'s',v:'',s:{border:{}}};
-  if(!ws[ref].s) ws[ref].s={};
-  if(!ws[ref].s.border) ws[ref].s.border={};
-  ws[ref].s.border[side]=style;
-}
-for(let R=1;R<=4;R++){ // 2~5행 (0-base 1~4)
-  setBorder(XLSX.utils.encode_cell({r:R,c:COL.B}),'left',thickGray);   // 좌: 회색 thick
-  setBorder(XLSX.utils.encode_cell({r:R,c:COL.AK}),'right',thinBlack); // 우 내측: 검정 thin
-  setBorder(XLSX.utils.encode_cell({r:R,c:COL.AL}),'left',thickGray);  // 우 외측: 회색 thick (원본은 AL열 left에 위치)
-}
-for(let Cc=COL.B;Cc<=COL.AK;Cc++){
-  setBorder(XLSX.utils.encode_cell({r:1,c:Cc}),'top',thickGray);       // 상: 회색 thick (원본)
-  setBorder(XLSX.utils.encode_cell({r:4,c:Cc}),'bottom',thickGray);    // 하: 회색 thick
-}
-// ---- 페이지 최외곽 테두리 (A1:AL{끝} medium 검정) ----
-// r은 1-base 합계행 번호. 합계 바로 아래 행 = 0-base 인덱스로 r.
-const pageEndRow = r;  // 0-base: 합계행(1-base r) 바로 아래
-const colA=0, colAL=37;
-for(let R=0;R<=pageEndRow;R++){
-  setBorder(XLSX.utils.encode_cell({r:R,c:colA}),'left',medBlack);
-  setBorder(XLSX.utils.encode_cell({r:R,c:colAL}),'right',medBlack);
-}
-for(let Cc=colA;Cc<=colAL;Cc++){
-  setBorder(XLSX.utils.encode_cell({r:0,c:Cc}),'top',medBlack);
-  setBorder(XLSX.utils.encode_cell({r:pageEndRow,c:Cc}),'bottom',medBlack);
-}
-// ---- 테두리 안 색 없는 빈 셀 모두 흰색 채우기 ----
-for(let R=0;R<=pageEndRow;R++){
-  for(let Cc=colA;Cc<=colAL;Cc++){
-    const ref=XLSX.utils.encode_cell({r:R,c:Cc});
-    if(!ws[ref]){
-      // 빈 셀 생성 + 흰색
-      ws[ref]={t:'s',v:'',s:{fill:{patternType:'solid',fgColor:{rgb:'FFFFFF'}}}};
-    } else {
-      if(!ws[ref].s) ws[ref].s={};
-      if(!ws[ref].s.fill){
-        ws[ref].s.fill={patternType:'solid',fgColor:{rgb:'FFFFFF'}};
-      }
-    }
+const firstTicketFee=eStart+activeOnsite.length;
+ws['U11'].f = `SUM(AH${firstTicketFee}:AH${firstTicketFee+1})`;
+ws['Y11'].f = `SUM(AH${eStart}:AH${firstTicketFee-1})`;
+ws['AC11'].f = `SUM(AH${firstTicketFee+2}:AH${eEnd})`;
+// Source row numbers refer to the basic form. Each dynamic line inherits
+// all 38 cell formats from its corresponding source row.
+const formats=[
+  ...Array.from({length:15},(_,i)=>i+1), ...detailFormats,
+  29,30,31,32,33,34,35, ...prices.map(()=>36), 44,45,46,47,
+  ...etcRows.map(([role])=>role),56,57
+];
+const archive=fflate.unzipSync(Uint8Array.from(atob(settlementFormatBytes),c=>c.charCodeAt(0)));
+const templates=JSON.parse(fflate.strFromU8(archive['rows.json']));
+const height={1:54.95,2:30,3:30,4:30,5:30,6:17.25,7:30,11:24.95,roundEnd:17.25,roundSingle:17.25,gradeEnd:17.25};
+ws['!rows']=formats.map((role,i)=>{
+  const styles=templates[role].slice();
+  // The basic form uses D:H for date/time and I:L for ticket type.
+  // Preserve the two endpoints of each merged cell when reallocating columns.
+  if(i>=13 && i<15+detailFormats.length){
+    if(data.priceOnly) styles.splice(3,9,styles[3],...Array(7).fill(styles[4]),styles[7]);
+    else if(showGrade) styles.splice(3,9,...[3,4,5,7,8,11,8,9,11].map(col=>styles[col]));
   }
-}
-// ---- 시트 마무리 ----
+  for(let col=0;col<styles.length;col++){
+    const ref=XLSX.utils.encode_cell({r:i,c:col});
+    if(!ws[ref]) ws[ref]={t:'s',v:''};
+    ws[ref].s=styles[col];
+  }
+  return {hpt:height[role]??16.5};
+});
 ws['!merges']=merges;
-ws['!ref']='A1:AL'+(r+3);
-const cols=[]; for(let i=0;i<38;i++) cols.push({wch:3.5});
-cols[0]={wch:3.62}; cols[1]={wch:3.88}; cols[8]={wch:5.38}; cols[9]={wch:4.88}; cols[10]={wch:3.88}; cols[37]={wch:3.62};
-ws['!cols']=cols;
-const rows=[]; const lastRow=r+3;
-for(let i=0;i<lastRow;i++) rows[i]={hpt:16.5};
-rows[0]={hpt:55};
-[1,2,3,4].forEach(i=>rows[i]={hpt:30}); rows[5]={hpt:17.25}; rows[6]={hpt:30}; rows[10]={hpt:24.95};
-ws['!rows']=rows;
-// fitToPage 설정 (A4 가로·세로 맞춤)
-ws['!margins']={left:0.25,right:0.25,top:0.5,bottom:0.5};
+ws['!ref']='A1:AL'+formats.length;
+ws['!cols']=Array.from({length:38},(_,i)=>({width:({0:3.625,8:5.375,9:4.875,37:3.625})[i]??3.875}));
 const wb=XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb,ws,'정산서');
-// 페이지 설정은 내보낸 OOXML에 별도로 반영
-if(!wb.Workbook) wb.Workbook={};
-if(!wb.Workbook.Sheets) wb.Workbook.Sheets=[{}];
-ws['!pageSetup']={scale:0,fitToWidth:1,fitToHeight:1,orientation:'portrait',paperSize:9};
+wb.settlementFormat=archive;
 return wb;
 }
 // Current SheetJS CE handles all parsing and workbook serialization. Keep the
@@ -4483,11 +4345,13 @@ function writeStyledWorkbook(wb){
         cell.removeAttribute('t');
       }
       const style=original?.s;
-      if(style&&typeof style==='object')cell.setAttribute('s',styleId(style));
+      if(wb.settlementFormat) cell.setAttribute('s',String(style));
+      else if(style&&typeof style==='object') cell.setAttribute('s',styleId(style));
     }
     files[path]=enc.encode(serializer.serializeToString(sheet));
   });
-  files['xl/styles.xml']=enc.encode(serializer.serializeToString(styles));
+  files['xl/styles.xml']=wb.settlementFormat?.['styles.xml'] ?? enc.encode(serializer.serializeToString(styles));
+  if(wb.settlementFormat) files['xl/theme/theme1.xml']=wb.settlementFormat['theme.xml'];
   return fflate.zipSync(files,{level:6});
 }
 // ===== 페이지 설정 주입 =====
@@ -4501,7 +4365,7 @@ function writeStyledWorkbook(wb){
  * @param {number} lastRow  인쇄영역 마지막 행 (A1:AL{lastRow})
  * @returns {Uint8Array} 페이지설정이 주입된 .xlsx
  */
-function injectPageSetup(xlsxBytes, lastRow, {sheetName="정산서",lastColumn="AL",fitToHeight=1}={}) {
+function injectPageSetup(xlsxBytes, lastRow, {sheetName="정산서",lastColumn="AL",fitToHeight=1,verticalMargin=0.5}={}) {
   // fflate는 전역 fflate.unzipSync / zipSync 사용
   const files = fflate.unzipSync(xlsxBytes);
   const dec = new TextDecoder();
@@ -4521,7 +4385,7 @@ function injectPageSetup(xlsxBytes, lastRow, {sheetName="정산서",lastColumn="
   // 2) 기존 pageSetup 제거 후 새로 삽입 (fitToWidth=1, fitToHeight=1, scale 없음)
   xml = xml.replace(/<pageSetup[^/]*\/>/g, '');
   xml = xml.replace(/<pageMargins[^/]*\/>/g, '');
-  const margins = '<pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>';
+  const margins = `<pageMargins left="0.25" right="0.25" top="${verticalMargin}" bottom="${verticalMargin}" header="0.3" footer="0.3"/>`;
   const pageSetup = `<pageSetup paperSize="9" fitToWidth="1" fitToHeight="${fitToHeight}" orientation="portrait"/>`;
   const printOpts = '<printOptions horizontalCentered="1"/>';
   // 3) printOptions/pageMargins/pageSetup 삽입
@@ -5211,16 +5075,8 @@ function renderValidationCard(result) {
     const wb=buildSettlementWorkbook(data);
     const baseBytes=writeStyledWorkbook(wb);
     if(!baseBytes || baseBytes.byteLength<2000){ throw new Error('정산서 데이터 생성에 실패했습니다 (빈 결과). 회차에 파일이 들어있는지 확인해 주세요.'); }
-    let bytes=baseBytes;
-    try{
-      if(typeof fflate!=='undefined' && fflate.unzipSync){
-        const grades=data.rounds.reduce((a,rd)=>a+rd.items.length,0);
-        const prices=new Set(); data.rounds.forEach(rd=>rd.items.forEach(it=>prices.add(it.price)));
-        const lastRow=16+grades+3+3+prices.size+1+12;
-        const injected=injectPageSetup(new Uint8Array(baseBytes), lastRow);
-        if(injected && injected.byteLength>1000) bytes=injected;
-      }
-    }catch(e){ console.warn('페이지설정 주입 건너뜀:', e); bytes=baseBytes; }
+    const lastRow=wb.Sheets['정산서']['!rows'].length;
+    const bytes=injectPageSetup(new Uint8Array(baseBytes),lastRow,{fitToHeight:0,verticalMargin:0.75});
     const today=new Date(); const stamp=`${today.getFullYear()}${p2(today.getMonth()+1)}${p2(today.getDate())}`;
     const t=(data.공연명||'공연').replace(/[\\/:*?"<>|]/g,'').slice(0,30);
     const filename=`엔티켓_정산서_${t}_${stamp}.xlsx`;

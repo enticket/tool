@@ -205,6 +205,21 @@ with sync_playwright() as p:
     assert_settlement_styles(settlement_path, page.evaluate('window.__expectedSettlement'))
     print('PASS: settlement 30,000 gross / 28,020 payout, XLSX generation')
 
+    price_mode.check()
+    page.locator('#addSession').click()
+    second = page.locator('#sessions .node').nth(1)
+    second.locator('input[type=file]').first.set_input_files({
+        'name':'second.xlsx', 'mimeType':file['mimeType'], 'buffer':base64.b64decode(settlement_fixture)})
+    expect(page.locator('#livePayout')).to_have_text('₩56,040')
+    with page.expect_download() as event:
+        page.locator('#genSettlement').click()
+    event.value.save_as(ROOT / 'multi.xlsx')
+    multi = load_workbook(ROOT / 'multi.xlsx').active
+    assert 'D14:L15' in multi.merged_cells and multi['B21'].value == 2
+    assert multi['M21'].border.top.style == 'medium' and multi['M21'].border.top.color.rgb == 'FF92D050'
+    assert multi['M20'].border.bottom.style is None and multi.row_dimensions[20].height == 17.25
+    price_mode.uncheck()
+
     page.locator('[data-tab="oseal"]').click()
     expect(page.locator('#osealWork')).to_be_hidden()
     page.locator('#localStampInput').set_input_files({
