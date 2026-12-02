@@ -195,10 +195,10 @@ with sync_playwright() as p:
     expect(detail_rows.nth(2).locator('td').first).to_have_text('₩4,000')
     expect(detail_rows.nth(2).locator('td').nth(1)).to_have_text('3')
     expect(table).not_to_contain_text('R석')
-    expect(page.locator('#livePayout')).to_have_text('₩28,020')
+    expect(page.locator('#liveGrossSales')).to_have_text('₩30,000')
     price_mode.uncheck()
     assert preview_order() == expected_order
-    expect(page.locator('#livePayout')).to_have_text('₩28,020')
+    expect(page.locator('#liveGrossSales')).to_have_text('₩30,000')
     expect(page.get_by_role('button',name='드라이브 저장',include_hidden=True)).to_have_count(0)
     page.evaluate('''()=>{
       const write=writeStyledWorkbook;
@@ -223,7 +223,7 @@ with sync_playwright() as p:
     second = page.locator('#sessions .node').nth(1)
     second.locator('input[type=file]').first.set_input_files({
         'name':'second.xlsx', 'mimeType':file['mimeType'], 'buffer':base64.b64decode(settlement_fixture)})
-    expect(page.locator('#livePayout')).to_have_text('₩56,040')
+    expect(page.locator('#liveGrossSales')).to_have_text('₩60,000')
     with page.expect_download() as event:
         page.locator('#genSettlement').click()
     event.value.save_as(ROOT / 'multi.xlsx')

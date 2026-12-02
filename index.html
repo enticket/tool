@@ -688,6 +688,7 @@ tbody tr:hover td { background: var(--bg-grey-lighter); }
   #output td.l { width: 20%; max-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   #output .session-time { display: block; }
 }
+#output tr.total td:first-child { padding-inline-start: var(--spacing-16); }
 tr.total td {
   background: var(--color-fill-accent) !important;
   font-weight: var(--font-weight-700);
@@ -822,7 +823,7 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 .t-dim { color: var(--txt-black-dark); }
 .accent-text { color: var(--color-text-accent); }
 .tally {
-  display: flex; flex-wrap: wrap; gap: var(--spacing-8);
+  display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--spacing-8);
   font-size: var(--font-size-12);
   line-height: var(--line-height-18);
   color: var(--txt-black-darker);
@@ -1680,7 +1681,7 @@ window.ICO = {
     </div>
     <!-- 정산서 생성 -->
     <div class="st-gen">
-      <div class="st-gen-live">예상 지급금액 <b id="livePayout">₩0</b></div>
+      <div class="st-gen-live">총판매금액 <b id="liveGrossSales">₩0</b></div>
       <button class="btn" id="genSettlement" disabled>정산서 엑셀 생성</button>
     </div>
     <div id="checkResult"></div>
@@ -5072,13 +5073,13 @@ function renderValidationCard(result) {
       invField.value=String(auto);
     }
     if(!hasAgg){
-      document.getElementById("livePayout").textContent="₩0";
+      document.getElementById("liveGrossSales").textContent="₩0";
       document.getElementById("checkResult").innerHTML="";
       genBtn.disabled=true; return;
     }
     const data=buildSettlementData();
     const r=validateSettlement(data, null);
-    document.getElementById("livePayout").textContent=wonS(r.expected.지급금액);
+    document.getElementById("liveGrossSales").textContent=wonS(r.expected.총판매금액);
     document.getElementById("checkResult").innerHTML=renderCheck(r);
     genBtn.disabled=false;
   }
