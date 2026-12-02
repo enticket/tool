@@ -954,6 +954,13 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 #sessions .node-head { margin-bottom: var(--spacing-8); }
 #panel-settlement { --settlement-box-gap: 17px; }
 #sessions .node + .node { margin-top: var(--settlement-box-gap); }
+@media (prefers-reduced-motion: no-preference) {
+  #sessions .round-added { animation: settle-round-enter 180ms ease-out; }
+  @keyframes settle-round-enter {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
 #sessions button.ch-drop { width: 100%; font-family: inherit; line-height: inherit; }
 #sessions .ch-drop.loaded > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #sessions .ch-drop.loaded .rm { padding-block: 2px; }
@@ -5150,7 +5157,11 @@ function renderValidationCard(result) {
   });
   // 이벤트 바인딩
   priceMode.addEventListener("change", recompute);
-  addSessionButton.addEventListener("click",()=>{ makeSession(); addSessionButton.focus(); });
+  addSessionButton.addEventListener("click",()=>{
+    makeSession();
+    sessionsEl.lastElementChild.classList.add("round-added");
+    addSessionButton.focus();
+  });
   document.getElementById("genSettlement").addEventListener("click",generateSettlement);
   // 초대좌석권 입력란: 직원이 직접 입력하면 자동 채움 중단, 그 값 우선
   (function(){
