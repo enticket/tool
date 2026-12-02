@@ -1524,6 +1524,7 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   <symbol id="i-warn-fill" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M10.27 3.5a2 2 0 0 1 3.46 0l8 13.86A2 2 0 0 1 20 20.5H4a2 2 0 0 1-1.73-3.14ZM12 8a1 1 0 0 0-1 1v4a1 1 0 1 0 2 0V9a1 1 0 0 0-1-1Zm0 8.5a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-seat-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-columns-edit" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h10m6 0h2"/><circle cx="10" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></symbol>
   <symbol id="i-nav-excel" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
@@ -1636,7 +1637,25 @@ window.ICO = {
   <section class="panel-view" id="panel-settlement">
     <h2>공연 정산서</h2>
     <!-- 회차 노드 -->
-    <div id="sessions"><button type="button" class="btn ghost" id="addSession" aria-label="회차 추가" title="회차 추가"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+    <div id="sessions">
+      <div class="node" inert>
+        <div class="node-head"><div class="node-title">회차 1</div><button type="button" class="btn ghost" id="addSession" aria-label="회차 추가" title="회차 추가"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+        <div class="channels">
+          <div class="channel">
+            <div class="ch-head"><div class="ch-name">엔티켓</div><button type="button" class="ch-eye" aria-label="엔티켓 정산에 포함"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-seat-eye"/></svg></button></div>
+            <div class="slot"><button type="button" class="ch-drop">파일 드롭 / 선택</button></div>
+          </div>
+          <div class="channel">
+            <div class="ch-head"><div class="ch-name">예술회관</div><button type="button" class="ch-eye" aria-label="예술회관 정산에 포함"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-seat-eye"/></svg></button></div>
+            <div class="slot"><button type="button" class="ch-drop">파일 드롭 / 선택</button></div>
+          </div>
+          <div class="channel">
+            <div class="ch-head"><div class="ch-name">폐쇄몰</div><button type="button" class="ch-eye" aria-label="폐쇄몰 정산에 포함"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-seat-eye"/></svg></button></div>
+            <div class="slot"><button type="button" class="ch-drop">파일 드롭 / 선택</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="connector"></div>
     <!-- 정산 정보 보충 입력 (접이식) -->
     <div class="st-supp" id="suppPanel">
@@ -4531,7 +4550,7 @@ function renderValidationCard(result) {
 // ===== 정산서 도구 (통합) =====
 /* ===== 도구 3: 정산서 도구 (통합: 집계 + 정산서 생성) ===== */
 (function(){
-  const CHANNELS=["엔티켓","예술회관","폐쇄몰"];
+  const CHANNELS=Array.from(document.querySelectorAll("#sessions .ch-name"),label=>label.textContent);
   const SEAT_GRADE_RANK = new Map([["VIP", 0], ["R", 1], ["S", 2], ["A", 3]]);
   const KW={
     권종:["권종","종류","구분","티켓명"],
@@ -4565,7 +4584,7 @@ function renderValidationCard(result) {
   const looseKey=name=>normName(name).replace(/[\(\（][^\)\）]*[\)\）]/g,"").replace(/\s/g,"");
   function eyeSVG(open){
     return open
-      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`
+      ? `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-seat-eye"/></svg>`
       : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
   }
   function fmtDate(v){
