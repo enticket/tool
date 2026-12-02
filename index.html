@@ -697,7 +697,7 @@ tr.total td {
   border-bottom: none;
 }
 td.l, th.l { text-align: left; }
-td.c { text-align: center; }
+td.c, th.c { text-align: center; }
 .meta { font-size: var(--font-size-12); color: var(--txt-black-dark); margin-top: var(--spacing-8); }
 /* ── 배너: 20% 틴트 배경 + 선행 filled 아이콘 + 같은 hue 솔리드 텍스트 ── */
 .warn {
@@ -4872,7 +4872,7 @@ function renderValidationCard(result) {
     const totalLabelCols=3+Number(showTicketDetails)+Number(showGrade);
     let thead=`<thead>
       <tr>
-        <th rowspan="2">회차</th><th rowspan="2">공연일시</th>
+        <th rowspan="2" class="c">회차</th><th rowspan="2">공연일시</th>
         ${showGrade?'<th rowspan="2">등급</th>':''}
         ${showTicketDetails?'<th rowspan="2" class="l">권종</th>':''}
         <th rowspan="2">판매(원)</th>
