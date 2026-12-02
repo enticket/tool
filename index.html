@@ -950,8 +950,8 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 /* ── 정산서: 회차 · 채널 ── */
 #sessions .node { padding-block: var(--spacing-12); }
 #sessions .node-head { margin-bottom: var(--spacing-8); }
-#sessions .connector { padding-block: var(--spacing-8); }
-#sessions .connector::before { height: var(--spacing-16); }
+#panel-settlement { --settlement-box-gap: 17px; }
+#sessions .node + .node { margin-top: var(--settlement-box-gap); }
 #sessions button.ch-drop { width: 100%; font-family: inherit; line-height: inherit; }
 #sessions .ch-drop.loaded > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #sessions .ch-drop.loaded .rm { padding-block: 2px; }
@@ -998,7 +998,7 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   border: 1px solid var(--color-border-neutral);
   border-radius: var(--radius-12);
   overflow: hidden;
-  margin-bottom: 17px;
+  margin-bottom: var(--settlement-box-gap);
   box-shadow: var(--elevation-1);
 }
 .supp-head { padding: var(--spacing-16); }
@@ -4660,7 +4660,6 @@ function renderValidationCard(result) {
   function renderSessions(){
     sessionsEl.innerHTML="";
     sessions.forEach((s,i)=>{
-      if(i>0){ const c=document.createElement("div"); c.className="connector"; sessionsEl.appendChild(c); }
       const node=document.createElement("div");
       node.className="node";
       node.setAttribute("role","group");
