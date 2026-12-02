@@ -949,11 +949,11 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 #sessions .node-head { margin-bottom: var(--spacing-8); }
 #sessions .connector { padding-block: var(--spacing-8); }
 #sessions .connector::before { height: var(--spacing-16); }
-#sessions .ch-info { margin-top: var(--spacing-6); }
 #sessions button.ch-drop { width: 100%; font-family: inherit; line-height: inherit; }
+#sessions .ch-drop.loaded > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#sessions .ch-drop.loaded .rm { padding-block: 2px; }
 @media (min-width: 721px) {
   #sessions .ch-drop { padding-block: var(--spacing-8); }
-  #sessions .ch-drop.loaded .rm { flex: 1; }
 }
 .channels { display: flex; gap: var(--spacing-10); }
 .channel {
@@ -971,24 +971,20 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   font-weight: var(--font-weight-400);
   color: var(--txt-black-dark);
 }
-.ch-head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-6); margin-bottom: var(--spacing-6); }
-.ch-name { font-size: var(--font-size-13); font-weight: var(--font-weight-700); color: var(--txt-black-darkest); }
-.ch-eye {
-  display: inline-flex; background: none; border: none;
+.ch-head { display: flex; align-items: center; gap: var(--spacing-4); margin-bottom: var(--spacing-6); }
+.ch-name { flex: none; margin-right: auto; font-size: var(--font-size-13); font-weight: var(--font-weight-700); color: var(--txt-black-darkest); }
+.ch-count { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-12); color: var(--txt-black-darker); }
+.ch-eye, .toggle-map {
+  display: inline-flex; align-items: center; justify-content: center; background: none; border: none;
   border-radius: var(--radius-6);
   color: var(--color-icon-neutral);
   padding: var(--spacing-4); cursor: pointer; flex: none;
   transition: color var(--motion-transition-fast), background var(--motion-transition-fast);
 }
-.ch-eye:hover { color: var(--color-text-accent); background: var(--color-fill-accent); }
+.ch-eye:hover, .toggle-map:hover, .toggle-map[aria-expanded="true"] { color: var(--color-text-accent); background: var(--color-fill-accent); }
 .ch-eye svg { width: 16px; height: 16px; display: block; }
-.map-summary {
-  display: flex; align-items: center; gap: var(--spacing-4);
-  font-size: var(--font-size-12);
-  margin-top: var(--spacing-6);
-  color: var(--txt-black-darker);
-}
-.toggle-map { background: none; border: none; padding: 0; font: inherit; color: var(--color-text-accent); cursor: pointer; text-decoration: underline; margin-left: auto; }
+.channel.mapping-needed .ch-count, .map-help { color: var(--color-text-warning); }
+.channel.mapping-needed .ch-drop.loaded { background: var(--color-fill-warning); color: var(--color-text-warning); }
 .map-row { margin-top: var(--spacing-6); font-size: var(--font-size-12); color: var(--txt-black-darker); }
 .map-row label { display: flex; align-items: center; gap: var(--spacing-6); margin-top: var(--spacing-4); }
 .map-row span { width: 46px; flex: none; color: var(--txt-black-dark); }
@@ -1147,7 +1143,7 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   :where(#panel-excel, #panel-sms, #panel-settlement, #panel-poster) :is(.node-del, .rm, .ch-eye) { min-width: 44px; justify-content: center; }
   .ch-drop.loaded .rm { flex: none; }
   .ch-drop.loaded { padding-block: 0; }
-  .toggle-map { min-height: 44px; }
+  .toggle-map { min-width: 44px; min-height: 44px; }
   #panel-settlement :is(input[type=text], input[type=email], input[type=number], select) { font-size: 16px; min-width: 0; }
   .map-row select { min-height: 44px; }
   .btn-row .fname { min-width: 0; overflow-wrap: anywhere; }
@@ -1526,6 +1522,7 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-columns-edit" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h10m6 0h2"/><circle cx="10" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></symbol>
   <symbol id="i-nav-excel" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
   <symbol id="i-nav-sms" viewBox="0 0 24 24"><path d="M20.5 12a7.5 7.5 0 0 1-7.5 7.5H8l-4.5 3v-6.2A7.5 7.5 0 0 1 11 4.5h2a7.5 7.5 0 0 1 7.5 7.5Z"/></symbol>
   <symbol id="i-nav-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
@@ -4664,11 +4661,11 @@ function renderValidationCard(result) {
     wrap.setAttribute("role","group");
     wrap.setAttribute("aria-label",ch);
     wrap.innerHTML=`<div class="ch-head"><div class="ch-name">${ch}</div>
+        ${loaded?`<span class="ch-count" role="status"></span>
+          <button type="button" class="toggle-map" aria-label="${ch} 컬럼 수정" title="컬럼 수정" aria-controls="map-${sid}-${ch}"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-columns-edit"/></svg></button>`:""}
         <button type="button" class="ch-eye" aria-label="${ch} 정산에 포함" aria-pressed="${!data.hidden}" title="${data.hidden?'정산표에 다시 포함':'검산 시 정산표에서 제외'}">${eyeSVG(!data.hidden)}</button></div>
       <div class="slot"></div>
-      <input type="file" accept=".xls,.xlsx" style="display:none">
-      <div class="mapwrap"></div>
-      <div class="ch-info"></div>`;
+      <input type="file" accept=".xls,.xlsx" style="display:none">`;
     wrap.querySelector(".ch-eye").addEventListener("click",()=>{ data.hidden=!data.hidden; renderSessions(); recompute(); });
     const slot=wrap.querySelector(".slot");
     const input=wrap.querySelector("input");
@@ -4713,49 +4710,48 @@ function renderValidationCard(result) {
       else if(dragSource){ moveChannel(dragSource,{sid,ch}); dragSource=null; }
     });
     if(loaded){
-      const mapwrap=wrap.querySelector(".mapwrap");
-      const ok=data.map.권종>=0 && data.map.가격>=0 && data.map.수>=0;
-      const summary=document.createElement("div");
-      summary.className="map-summary";
-      summary.innerHTML='<span></span><button type="button" class="toggle-map"></button>';
-      refreshSummary(summary,data);
-      mapwrap.appendChild(summary);
+      const fields=[["권종","권종명"],["가격","구매가격"],["수","티켓수"]];
+      const toggle=wrap.querySelector(".toggle-map");
+      const count=wrap.querySelector(".ch-count");
       const mapRow=document.createElement("div");
-      mapRow.className="map-row"+(ok?" collapsed":"");
-      const toggle=summary.querySelector(".toggle-map");
-      mapRow.id=`map-${sid}-${ch}`;
-      toggle.setAttribute("aria-controls",mapRow.id);
-      toggle.setAttribute("aria-expanded",String(!ok));
-      toggle.textContent=ok?"수정":"접기";
-      [["권종","권종명"],["가격","구매가격"],["수","티켓수"]].forEach(([key,label])=>{
+      mapRow.className="map-row";
+      mapRow.id=toggle.getAttribute("aria-controls");
+      const help=document.createElement("p");
+      help.className="map-help";
+      mapRow.appendChild(help);
+      function updateMapping(){
+        const missing=fields.filter(([key])=>data.map[key]<0).map(([,label])=>label);
+        const complete=missing.length===0;
+        wrap.classList.toggle("mapping-needed",!complete);
+        chip.querySelector("use").setAttribute("href",complete?"#i-check":"#i-warn-fill");
+        help.hidden=complete;
+        help.textContent=complete?"":missing.join(" · ")+" 컬럼을 선택해 주세요.";
+        if(complete){
+          const tickets=data.rows.reduce((sum,r)=>sum+parseNum(r[data.map.수]),0);
+          count.textContent=`${won(data.rows.length)}행 · ${won(tickets)}장`;
+          count.title="컬럼 인식 완료 · "+count.textContent;
+        }else{
+          count.textContent="컬럼 확인 필요";
+          count.title=help.textContent;
+        }
+        return complete;
+      }
+      function setEditorOpen(open){
+        mapRow.hidden=!open;
+        toggle.setAttribute("aria-expanded",String(open));
+      }
+      fields.forEach(([key,label])=>{
         const lab=document.createElement("label"); lab.innerHTML=`<span>${label}</span>`;
         const sel=document.createElement("select");
         sel.innerHTML=`<option value="-1">(없음)</option>`+data.headers.map((h,idx)=>`<option value="${idx}" ${data.map[key]===idx?"selected":""}>${esc(h||("열"+(idx+1)))}</option>`).join("");
-        sel.addEventListener("change",()=>{ data.map[key]=parseInt(sel.value,10); recompute(); updateChInfo(wrap,data); refreshSummary(summary,data); });
+        sel.addEventListener("change",()=>{ data.map[key]=parseInt(sel.value,10); updateMapping(); recompute(); });
         lab.appendChild(sel); mapRow.appendChild(lab);
       });
-      mapwrap.appendChild(mapRow);
-      toggle.addEventListener("click",()=>{
-        const collapsed=mapRow.classList.toggle("collapsed");
-        const okNow=data.map.권종>=0&&data.map.가격>=0&&data.map.수>=0;
-        toggle.setAttribute("aria-expanded",String(!collapsed));
-        toggle.textContent=collapsed?(okNow?"수정":"열기"):"접기";
-      });
-      updateChInfo(wrap,data);
+      wrap.appendChild(mapRow);
+      setEditorOpen(!updateMapping());
+      toggle.addEventListener("click",()=>setEditorOpen(mapRow.hidden));
     }
     return wrap;
-  }
-  function refreshSummary(summary,data){
-    const ok=data.map.권종>=0 && data.map.가격>=0 && data.map.수>=0;
-    summary.querySelector("span").className=ok?"ok":"bad";
-    summary.querySelector("span").innerHTML=ok?(ICO.check+"컬럼 자동 인식됨"):(ICO.warn+"컬럼을 지정해 주세요");
-  }
-  function updateChInfo(wrap,data){
-    const info=wrap.querySelector(".ch-info");
-    if(data.map.권종<0){ info.innerHTML='<span class="bad">권종명 컬럼을 지정해 주세요.</span>'; return; }
-    let cnt=0;
-    if(data.map.수>=0) data.rows.forEach(r=>cnt+=parseNum(r[data.map.수])); else cnt=data.rows.length;
-    info.textContent=`인식: ${data.rows.length}행 · 합계 ${won(cnt)}장`;
   }
   function sessionHasData(s){ return CHANNELS.some(ch=>{ const d=s.channels[ch]; return d.name && d.map.권종>=0 && !d.hidden; }); }
   function sessionDateTime(s){
