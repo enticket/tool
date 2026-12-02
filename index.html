@@ -856,7 +856,6 @@ details[open] > summary > .chev { transform:rotate(90deg); }
    ============================================================ */
 .bar { display: flex; flex-wrap: wrap; gap: var(--spacing-10); align-items: center; margin-bottom: var(--spacing-16); }
 .count { font-size: var(--font-size-13); color: var(--txt-black-darker); }
-.add-row { text-align: center; margin: var(--spacing-12) 0; }
 .note { font-size: var(--font-size-13); line-height: var(--line-height-18); color: var(--txt-black-darker); margin-bottom: var(--spacing-10); }
 .collapsed { display: none; }
 /* ── 이미지 변환 ── */
@@ -945,39 +944,65 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 .dl:hover { background: var(--color-fill-accent-hover); }
 .card-actions .dl, .card-actions .rm { width: 100%; }
 /* ── 정산서: 회차 · 채널 ── */
-#sessions { container-type: inline-size; }
-#sessions .node { padding: var(--spacing-8) var(--spacing-12); }
-#sessions .node-head { margin-bottom: var(--spacing-4); }
+.settlement-files {
+  container-type: inline-size;
+  --round-col: 94px;
+  margin-bottom: var(--spacing-16);
+  background: var(--bg-white-normal); border: 1px solid var(--color-border-neutral-strong);
+  border-radius: var(--radius-12); overflow: clip;
+}
+.settlement-files-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+.settlement-files-head h3 { margin: 0; font-size: 16px; line-height: 24px; }
+.settlement-files-head p { margin: 2px 0 0; color: var(--txt-black-darker); font-size: 12px; line-height: 18px; }
+#addSession { flex: none; background: var(--bg-white-normal); color: var(--txt-black-darkest); border: 1px solid var(--color-border-neutral-strong); }
+#addSession:hover { background: var(--bg-grey-lighter); }
+#addSession .ico { color: var(--color-text-accent); }
+.file-columns {
+  display: grid; grid-template-columns: var(--round-col) repeat(3, minmax(0, 1fr));
+  background: var(--bg-grey-lighter); border-block: 1px solid var(--color-border-neutral);
+  color: var(--txt-black-darker); font-size: 12px; font-weight: 700;
+}
+.file-columns > span { padding: 6px 14px; }
+.file-columns > span:first-child { padding-left: 18px; }
+#sessions .node {
+  display: grid; grid-template-columns: var(--round-col) minmax(0, 1fr);
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+}
+#sessions .node + .node { border-top: 1px solid var(--color-border-neutral); }
+#sessions .node-head {
+  margin: 0; padding: 12px 4px 12px 18px; gap: 4px;
+  align-items: flex-start; justify-content: flex-start;
+}
+#sessions .node-title { font-size: 14px; line-height: var(--b-form-field-size); white-space: nowrap; }
+#sessions .node-del { padding: 0 3px; min-height: var(--b-form-field-size); color: var(--color-icon-neutral); }
+#sessions .node-del:hover { color: var(--color-text-critical); }
 .channels {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start; gap: var(--spacing-6);
-}
-@container (max-width: 640px) {
-  .channels { grid-template-columns: minmax(0, 1fr); }
 }
 .channel {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
-  column-gap: var(--spacing-6); align-items: center; min-width: 0;
-  border: 1px solid var(--color-border-neutral);
-  border-radius: var(--radius-8);
-  padding: var(--spacing-4) var(--spacing-8);
-  background: var(--bg-grey-lighter);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 4px; align-items: center; align-content: start; min-width: 0; padding: 12px 14px;
+  border-inline-start: 1px solid var(--color-border-neutral);
   transition: opacity var(--motion-transition-fast);
 }
-.channel .ch-drop { width: 100%; padding: 0 var(--spacing-6); font-family: inherit; }
-.channel .ch-drop.loaded { padding-right: 0; }
+.channel .ch-drop {
+  width: 100%; padding: 0 4px; justify-content: flex-start; gap: 8px;
+  border: 0; background: transparent; color: var(--color-text-accent); font-family: inherit;
+}
+.channel .ch-drop:not(.loaded):hover, .channel:has(.slot.hover) {
+  background: var(--color-fill-accent); outline: 1px dashed var(--color-text-accent);
+  outline-offset: -1px;
+}
+.channel .ch-drop.loaded { color: var(--txt-black-darkest); cursor: grab; }
+.channel .ch-drop > .ico { width: 16px; height: 16px; }
+.channel .ch-drop.loaded > .ico { color: var(--color-text-success); }
 .channel .ch-drop > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .channel .mapwrap { grid-column: 1 / -1; }
 .channel.ch-hidden { opacity: var(--opacity-disabled); }
-.channel.ch-hidden .ch-name::after {
-  content: " (제외)";
-  font-size: var(--font-size-11);
-  font-weight: var(--font-weight-400);
-  color: var(--txt-black-dark);
-}
-.ch-name { font-size: var(--font-size-13); font-weight: var(--font-weight-700); color: var(--txt-black-darkest); }
+.channel.ch-hidden .ch-eye::after { content: "제외"; font: inherit; font-size: 11px; }
+.ch-name { display: none; font-size: 13px; font-weight: 700; color: var(--txt-black-darkest); }
 .ch-eye {
-  display: inline-flex; align-items: center; background: none; border: none;
+  display: inline-flex; align-items: center; gap: 2px; background: none; border: none;
   border-radius: var(--radius-6);
   color: var(--color-icon-neutral);
   padding: var(--spacing-4); cursor: pointer; flex: none;
@@ -985,6 +1010,12 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 }
 .ch-eye:hover { color: var(--color-text-accent); background: var(--color-fill-accent); }
 .ch-eye svg { width: 16px; height: 16px; display: block; }
+@media (hover: hover) and (pointer: fine) {
+  .channel:not(.ch-hidden, :hover, :focus-within):has(.ch-drop:not(.loaded)) .ch-eye { opacity: 0; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .settlement-files-head p { display: none; }
+}
 .map-summary {
   display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-6);
   font-size: var(--font-size-12);
@@ -993,7 +1024,22 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 .toggle-map {
   flex: none; min-height: 28px; padding: 0 var(--spacing-4);
   border: 0; background: transparent; color: var(--color-text-accent);
-  font: inherit; text-decoration: underline; cursor: pointer;
+  font: inherit; cursor: pointer;
+}
+.toggle-map:hover { text-decoration: underline; }
+@container (max-width: 660px) {
+  .settlement-files-head { padding: 12px; }
+  .file-columns { display: none; }
+  #sessions .node { display: block; }
+  #sessions .node-head {
+    flex-direction: row; align-items: center; justify-content: space-between;
+    padding: 0 12px; background: var(--bg-grey-lighter); border-block: 1px solid var(--color-border-neutral);
+  }
+  #sessions .node + .node { border-top: 0; }
+  .channels { grid-template-columns: minmax(0, 1fr); padding: 0 12px; }
+  .channel { grid-template-columns: 58px minmax(0, 1fr) auto; border: 0; padding: 3px 0; }
+  .channel + .channel { border-top: 1px solid var(--color-border-neutral); }
+  .ch-name { display: block; }
 }
 .map-row { margin-top: var(--spacing-6); font-size: var(--font-size-12); color: var(--txt-black-darker); }
 .map-row label { display: flex; align-items: center; gap: var(--spacing-6); margin-top: var(--spacing-4); }
@@ -1142,7 +1188,6 @@ details[open] > summary > .chev { transform:rotate(90deg); }
 }
 @media (max-width: 720px) {
   .cols { flex-direction: column; }
-  .channels { grid-template-columns: minmax(0, 1fr); }
   .supp-grid2 { grid-template-columns: 1fr; }
   .etc-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--spacing-16); }
   .etc-row2 .el { grid-column: 1 / -1; }
@@ -1533,6 +1578,8 @@ details[open] > summary > .chev { transform:rotate(90deg); }
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
   <symbol id="i-nav-excel" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
   <symbol id="i-nav-sms" viewBox="0 0 24 24"><path d="M20.5 12a7.5 7.5 0 0 1-7.5 7.5H8l-4.5 3v-6.2A7.5 7.5 0 0 1 11 4.5h2a7.5 7.5 0 0 1 7.5 7.5Z"/></symbol>
   <symbol id="i-nav-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
@@ -1642,12 +1689,15 @@ window.ICO = {
   <!-- ============ 탭 3: 정산서 도구 ============ -->
   <section class="panel-view" id="panel-settlement">
     <h2>공연 정산서</h2>
-    <!-- 회차 노드 -->
-    <div id="sessions"></div>
-    <div class="add-row">
-      <button class="btn ghost" id="addSession"><svg class="ico ico--sm"><use href="#i-plus"/></svg>회차 추가</button>
-    </div>
-    <div class="connector"></div>
+    <section class="settlement-files" aria-labelledby="sessionFilesTitle">
+      <header class="settlement-files-head">
+        <div><h3 id="sessionFilesTitle">회차별 판매 파일</h3>
+          <p>판매처 칸에 엑셀 파일을 끌어다 놓거나 선택하세요.</p></div>
+        <button type="button" class="btn sm" id="addSession"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>회차 추가</button>
+      </header>
+      <div class="file-columns" id="sessionFileColumns" aria-hidden="true"><span>회차</span></div>
+      <div id="sessions"></div>
+    </section>
     <!-- 정산 정보 보충 입력 (접이식) -->
     <div class="st-supp" id="suppPanel">
       <div class="supp-head" id="suppToggle">
@@ -4555,6 +4605,12 @@ function renderValidationCard(result) {
   const SIM_COLORS=["var(--cobalt-400)","var(--teal-400)","var(--orange-400)","var(--pink-400)","var(--olive-400)","var(--green-400)"];
   const priceMode = document.getElementById("settleByPrice");
   const sessionsEl=document.getElementById("sessions");
+  const fileColumns=document.getElementById("sessionFileColumns");
+  for(const ch of CHANNELS){
+    const label=document.createElement("span");
+    label.textContent=ch;
+    fileColumns.appendChild(label);
+  }
   const outputEl=document.getElementById("output");
   const mergeEl=document.getElementById("merge");
   let sessions=[];
@@ -4653,8 +4709,10 @@ function renderValidationCard(result) {
     sessions.forEach((s,i)=>{
       const node=document.createElement("div");
       node.className="node";
-      node.innerHTML=`<div class="node-head"><div class="node-title">회차 ${i+1}</div>
-        ${i>0?`<button class="node-del">삭제</button>`:""}</div><div class="channels"></div>`;
+      node.setAttribute("role","group");
+      node.setAttribute("aria-label",`${i+1}회차`);
+      node.innerHTML=`<div class="node-head"><div class="node-title">${i+1}회차</div>
+        ${i>0?`<button type="button" class="node-del" title="${i+1}회차 삭제"><svg class="ico ico--sm" aria-hidden="true"><use href="#i-trash"/></svg></button>`:""}</div><div class="channels"></div>`;
       if(i>0) node.querySelector(".node-del").addEventListener("click",()=>removeSession(s.id));
       const chWrap=node.querySelector(".channels");
       CHANNELS.forEach(ch=>chWrap.appendChild(buildChannel(s,ch)));
@@ -4665,9 +4723,11 @@ function renderValidationCard(result) {
     const sid=session.id, data=session.channels[ch], loaded=!!data.name;
     const wrap=document.createElement("div");
     wrap.className="channel"+(data.hidden?" ch-hidden":"");
+    wrap.setAttribute("role","group");
+    wrap.setAttribute("aria-label",ch);
     wrap.innerHTML=`<div class="ch-name">${ch}</div>
       <div class="slot"></div>
-      <button class="ch-eye" title="${data.hidden?'정산표에 다시 포함':'검산 시 정산표에서 제외'}">${eyeSVG(!data.hidden)}</button>
+      <button type="button" class="ch-eye" aria-label="${ch} 정산에 포함" aria-pressed="${!data.hidden}" title="${data.hidden?'정산표에 다시 포함':'검산 시 정산표에서 제외'}">${eyeSVG(!data.hidden)}</button>
       <input type="file" accept=".xls,.xlsx" style="display:none">
       <div class="mapwrap"></div>`;
     wrap.querySelector(".ch-eye").addEventListener("click",()=>{ data.hidden=!data.hidden; renderSessions(); recompute(); });
@@ -4694,7 +4754,7 @@ function renderValidationCard(result) {
     chip.className="ch-drop"+(loaded?" loaded":"");
     if(loaded){
       chip.setAttribute("draggable","true");
-      chip.innerHTML=`<span>${esc(data.name)}</span><button type="button" class="rm" title="파일 제거">${ICO.close}</button>`;
+      chip.innerHTML=`<svg class="ico" aria-hidden="true"><use href="#i-nav-settlement"/></svg><span>${esc(data.name)}</span><button type="button" class="rm" title="파일 제거">${ICO.close}</button>`;
       chip.querySelector("span").title=data.name;
       chip.querySelector(".rm").addEventListener("click",ev=>{ ev.stopPropagation(); session.channels[ch]=emptyChannel(); renderSessions(); recompute(); });
       chip.addEventListener("dragstart",e=>{ dragSource={sid,ch}; e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain","move"); chip.classList.add("dragging"); });
@@ -4702,13 +4762,13 @@ function renderValidationCard(result) {
     }else{
       chip.type="button";
       chip.setAttribute("aria-label",ch+" 파일 선택");
-      chip.textContent="파일 드롭 / 선택";
+      chip.innerHTML='<svg class="ico" aria-hidden="true"><use href="#i-upload"/></svg>파일 선택';
       chip.addEventListener("click",()=>input.click());
     }
     slot.appendChild(chip);
-    ["dragenter","dragover"].forEach(ev=>slot.addEventListener(ev,e=>{ e.preventDefault(); slot.classList.add("hover"); }));
-    slot.addEventListener("dragleave",e=>{ if(!slot.contains(e.relatedTarget)) slot.classList.remove("hover"); });
-    slot.addEventListener("drop",e=>{
+    ["dragenter","dragover"].forEach(ev=>wrap.addEventListener(ev,e=>{ e.preventDefault(); slot.classList.add("hover"); }));
+    wrap.addEventListener("dragleave",e=>{ if(!wrap.contains(e.relatedTarget)) slot.classList.remove("hover"); });
+    wrap.addEventListener("drop",e=>{
       e.preventDefault(); slot.classList.remove("hover");
       if(e.dataTransfer.files && e.dataTransfer.files.length){ loadFile(e.dataTransfer.files[0]); dragSource=null; }
       else if(dragSource){ moveChannel(dragSource,{sid,ch}); dragSource=null; }
