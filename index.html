@@ -6084,6 +6084,51 @@ window.OrigSeal = (function(){
     });
     return { fonts, fills, borders, xfs };
   }
+  // Resolve both sides of each Excel grid line before painting. A merged cell
+  // contributes only its perimeter. A heavier border wins a shared segment.
+  function addSheetEdge(lines,axis,segment,style){
+    if(!style) return;
+    const line=lines[axis] ??= [];
+    if(!line[segment] || parseFloat(style)>parseFloat(line[segment])) line[segment]=style;
+  }
+  function drawSheetBorders(sheet,edges,zoom=1){
+    const table=sheet.querySelector("table");
+    const bounds=table.getBoundingClientRect();
+    const xs=Array.from(table.querySelectorAll("col"),col=>(col.getBoundingClientRect().left-bounds.left)/zoom);
+    const ys=Array.from(table.rows,row=>(row.getBoundingClientRect().top-bounds.top)/zoom);
+    xs.push(bounds.width/zoom); ys.push(bounds.height/zoom);
+    const layer=sheet.ownerDocument.createElement("div");
+    layer.className="oseal-grid";
+    layer.setAttribute("aria-hidden","true");
+    layer.style.cssText="position:absolute;inset:0;overflow:hidden;pointer-events:none";
+    function strokes(lines,across,along,horizontal){
+      lines.forEach((line,axis)=>{
+        for(let i=0;i<line.length;){
+          const style=line[i];
+          let end=i+1;
+          while(end<line.length && line[end]===style) end++;
+          if(style){
+            const width=parseFloat(style);
+            const offset=Math.max(0,Math.min(across[axis]-width/2,across.at(-1)-width));
+            const stroke=sheet.ownerDocument.createElement("div");
+            const start=along[i], length=along[end]-start;
+            stroke.style.position="absolute";
+            if(horizontal){
+              Object.assign(stroke.style,{top:offset+"px",left:start+"px",width:length+"px",borderTop:style});
+            }else{
+              Object.assign(stroke.style,{left:offset+"px",top:start+"px",height:length+"px",borderLeft:style});
+            }
+            layer.appendChild(stroke);
+          }
+          i=end;
+        }
+      });
+    }
+    strokes(edges.horizontal,ys,xs,true);
+    strokes(edges.vertical,xs,ys,false);
+    sheet.querySelector(".oseal-grid")?.remove();
+    table.after(layer);
+  }
   function renderHTML(outBytes, sheetName, stampBytes){
     const files = fflate.unzipSync(outBytes);
     const dec = p => files[p] ? DEC.decode(files[p]) : null;
@@ -6145,6 +6190,8 @@ window.OrigSeal = (function(){
       for(let r=m.s.r;r<=m.e.r;r++) for(let c=m.s.c;c<=m.e.c;c++){ if(!(r===m.s.r&&c===m.s.c)) skip[r+"_"+c]=1; }
     });
     const xfOf=(r,c)=>{ const i=sMap[XLSX.utils.encode_cell({r,c})]; return (i!=null&&SS.xfs[i])?SS.xfs[i]:null; };
+    const edges={horizontal:[],vertical:[]};
+    const borderAt=(row,col)=>SS.borders[xfOf(row,col)?.borderId]||{};
     let html='<colgroup>'+colW.map(w=>'<col style="width:'+w+'px">').join("")+'</colgroup>';
     for(let r=0;r<nR;r++){
       const hpt=(rows[r]&&rows[r].hpt)?rows[r].hpt:16.5;
@@ -6153,11 +6200,17 @@ window.OrigSeal = (function(){
         if(skip[r+"_"+c]) continue;
         const sp=span[r+"_"+c];
         const xf=xfOf(r,c);
-        const exf= sp ? (xfOf(sp.er,sp.ec)||xf) : xf;
-        const bd= xf?SS.borders[xf.borderId]||{}:{};
-        const ebd= exf?SS.borders[exf.borderId]||{}:{};
-        let css="padding:0 1px;line-height:1.15;box-sizing:border-box;border-top:"+(bd.top||"none")+";border-left:"+(bd.left||"none")
-              +";border-right:"+((ebd.right||bd.right)||"none")+";border-bottom:"+((ebd.bottom||bd.bottom)||"none")+";";
+        const lastRow=Math.min(sp?.er??r,nR-1), lastCol=Math.min(sp?.ec??c,nC-1);
+        const anchor=borderAt(r,c);
+        for(let col=c;col<=lastCol;col++){
+          addSheetEdge(edges.horizontal,r,col,borderAt(r,col).top||anchor.top);
+          addSheetEdge(edges.horizontal,lastRow+1,col,borderAt(lastRow,col).bottom||anchor.bottom);
+        }
+        for(let row=r;row<=lastRow;row++){
+          addSheetEdge(edges.vertical,c,row,borderAt(row,c).left||anchor.left);
+          addSheetEdge(edges.vertical,lastCol+1,row,borderAt(row,lastCol).right||anchor.right);
+        }
+        let css="padding:0 1px;line-height:1.15;box-sizing:border-box;border:0;";
         const f= xf?SS.fonts[xf.fontId]||{}:{};
         css+="font-size:"+(f.sz||11)+"pt;";
         if(f.name && /^[\p{L}\p{N} -]+$/u.test(f.name)) css+="font-family:'"+f.name+"',sans-serif;";
@@ -6174,11 +6227,22 @@ window.OrigSeal = (function(){
         css+="background:#"+(fill||"FFFFFF")+";";
         let txt="";
         if(cell.v!==undefined && cell.v!==null) txt=XLSX.utils.format_cell(cell);
+        if(cell.t==="n" && cell.z && XLSX.SSF.is_date(cell.z)){
+          // SheetJS keeps Excel's slash placeholder literal; use the Korean date separator.
+          txt=txt.replace(/^(\s*\d{4})\/(\d{1,2})\/(\d{1,2})(?=\s|$)/,
+            (_,year,month,day)=>year+"-"+month.padStart(2,"0")+"-"+day.padStart(2,"0"));
+        }
         txt=String(txt).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
-        // Excel accounting formats use a repeated space between the currency and value.
-        if(typeof cell.v==="number" && cell.z?.includes("* ") && /^\s*-?₩/.test(txt)){
+        // The fill space in an Excel accounting format pushes the amount (or zero dash) to the right.
+        if(typeof cell.v==="number" && cell.z?.includes("* ")){
           const parts=txt.trim().match(/^(-?₩)\s*(.*)$/);
-          if(parts) txt='<span style="display:flex;justify-content:space-between;padding:0 3px"><span>'+parts[1]+'</span><span>'+parts[2]+'</span></span>';
+          if(parts){
+            txt='<span style="display:flex;justify-content:space-between;padding:0 0.55em"><span>'
+              +parts[1]+'</span><span>'+parts[2]+'</span></span>';
+          }else{
+            css+="text-align:right;padding-right:0.55em;";
+            txt=txt.trim();
+          }
         }
         html+='<td'+(sp&&sp.rs>1?' rowspan="'+sp.rs+'"':"")+(sp&&sp.cs>1?' colspan="'+sp.cs+'"':"")+' style="'+css+'">'+txt+'</td>';
       }
@@ -6197,12 +6261,12 @@ window.OrigSeal = (function(){
       +'<table style="border-collapse:separate;border-spacing:0;table-layout:fixed;width:'+totalW+'px">'+html+'</table>'+stampImg+'</div>';
     const margins=sheetDoc.getElementsByTagNameNS("*","pageMargins")[0];
     const marginMm=(side,fallback)=>margins?.hasAttribute(side)?Number(margins.getAttribute(side))*25.4:fallback;
-    return { html: wrap, widthPx: totalW, margins:{
+    return { html: wrap, widthPx: totalW, edges, margins:{
       top:marginMm("top",19.05), bottom:marginMm("bottom",19.05),
       left:marginMm("left",6.35), right:marginMm("right",6.35)
     }};
   }
-  return { transform, renderHTML };
+  return { transform, renderHTML, drawSheetBorders };
 })();
 /* ===== 원본대조필 탭 로직 ===== */
 (function(){
@@ -6221,7 +6285,10 @@ window.OrigSeal = (function(){
     const { target, contentRect } = entries[0];
     if (!target.isConnected || !contentRect.width) return;
     const sheet = target.firstElementChild;
-    sheet.style.zoom = Math.min(1, contentRect.width / sheet.offsetWidth);
+    const zoom=Math.min(1,contentRect.width/sheet.offsetWidth);
+    if(Number(sheet.style.zoom)===zoom && sheet.querySelector(".oseal-grid")) return;
+    sheet.style.zoom=zoom;
+    if(out?.edges) OrigSeal.drawSheetBorders(sheet,out.edges,zoom);
   });
   function setStatus(msg,isErr){ statusEl.textContent=msg||""; statusEl.className="status"+(isErr?" err":""); }
   const gateT = gate.querySelector(".g-t");
@@ -6281,7 +6348,7 @@ window.OrigSeal = (function(){
         setStatus("엑셀 저장 가능 · 미리보기와 PDF에 필요한 수식 결과가 없습니다.",true);
         return;
       }
-      out = { bytes:res.bytes, sheetName:res.sheetName, name, stamp, html:r.html, widthPx:r.widthPx, margins:r.margins };
+      out = { bytes:res.bytes, sheetName:res.sheetName, name, stamp, html:r.html, widthPx:r.widthPx, edges:r.edges, margins:r.margins };
       // 미리보기: 폭에 맞춰 축소 렌더
       const wrap=document.createElement("div"); wrap.className="prev-wrap";
       wrap.innerHTML=r.html;
@@ -6339,13 +6406,14 @@ window.OrigSeal = (function(){
         const scale=Math.max(1.5, Math.min(2.5, 2800/pdfOut.widthPx));
         const canvas=await html2canvas(target, {
           scale, useCORS:true, backgroundColor:"#ffffff", logging:false,
-          onclone(doc){
+          onclone(doc,clonedSheet){
             // The worksheet has inline Excel styles. App-wide OKLCH theme
             // colors are unsupported by html2canvas 1.x, so exclude them
             // from this throwaway PDF document, preserving the real UI.
             doc.querySelectorAll('style, link[rel="stylesheet"]').forEach(el => el.remove());
             doc.documentElement.style.cssText = "background:#fff;color:#000;color-scheme:light";
             doc.body.style.cssText = "background:#fff;color:#000;font-family:Arial,sans-serif";
+            OrigSeal.drawSheetBorders(clonedSheet,pdfOut.edges);
           }
         });
         if(current !== conversion) return;

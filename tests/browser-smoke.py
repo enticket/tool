@@ -297,6 +297,28 @@ with sync_playwright() as p:
         for amount in ('30,000', '1,980', '28,020'):
             expect(preview).to_contain_text(amount)
     assert_seal_amounts()
+    expect(page.locator('#osealPreview')).to_contain_text('2026-10-14 19:00')
+    # In the basic form the ticket counts have an accounting fill without a currency symbol.
+    # The first two detail rows share one thin border, including their merged channel cells.
+    sheet_preview = page.locator('#osealPreview .oseal-sheet')
+    expect(sheet_preview.locator('.oseal-grid')).to_have_count(1)
+    geometry = sheet_preview.evaluate("""sheet => {
+      const row = sheet.querySelector('table').rows[18];
+      let column = 0;
+      const quantity = Array.from(row.cells).find(td => (column += td.colSpan) > 15);
+      const box = quantity.getBoundingClientRect(), x = (box.left + box.right) / 2;
+      const range = document.createRange();
+      range.selectNodeContents(quantity);
+      const number = range.getBoundingClientRect();
+      const borders = Array.from(sheet.querySelector('.oseal-grid').children).filter(line => {
+        const rect = line.getBoundingClientRect();
+        return line.style.borderTopWidth && rect.left < x && x < rect.right
+          && rect.top <= box.top + 0.1 && rect.bottom >= box.top - 0.1;
+      });
+      return {rightAligned: box.right - number.right < number.left - box.left,
+              widths: borders.map(line => line.style.borderTopWidth)};
+    }""")
+    assert geometry == {'rightAligned': True, 'widths': ['1px']}, geometry
     exported = load_workbook(settlement_path, data_only=True).active
     assert [exported[ref].value for ref in ('B11','M11','AD5')] == [30000,1980,28020]
     # Saving with openpyxl clears the formula caches, like older tool exports.
