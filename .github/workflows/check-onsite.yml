@@ -1,0 +1,19 @@
+name: Buyer roster and onsite filter tests
+on:
+  push:
+    branches: ['feature/onsite-bookings']
+    paths: ['onsite/**', '.github/workflows/check-onsite.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: python3 -m pip install --disable-pip-version-check openpyxl==3.1.5 playwright==1.55.0
+      - name: Verify recovered source and test the isolated buyer UI with synthetic inputs
+        run: python3 onsite/test_browser.py
