@@ -67,7 +67,8 @@
         payment:get('결제방법')||get('결제수단'),venue:get('공연장')||get('공연장명'),genre:get('장르'),account:get('아이디'),name:clean(row[nameIndex]),phone:clean(row[tel])};
       if(isBooking){
         const seats=integer(get('좌석수'));
-        rows.push({...base,email:get('이메일주소'),emailStatus:get('이메일수신여부'),
+        rows.push({...base,approvalStatus:get('승인상태').replace(/\s+/g,' ').replace(/\s*,\s*/g,', '),
+          email:get('이메일주소'),emailStatus:get('이메일수신여부'),
           sms:get('SMS수신여부')||'확인 필요',seats:seats>0?seats:null});
       }else{
         const age=get('나이');
@@ -335,8 +336,8 @@
     header.push('예매일시');
     widths.push(22);
     if(approvals){header.push('승인일시');widths.push(22);}
-    header.push('좌석번호','정상가','할인금액','할인율','결제수단');
-    widths.push(42,22,16,12,18);
+    header.push('좌석번호','정상가','할인금액','할인율','결제수단','승인상태');
+    widths.push(42,22,16,12,18,48);
     const sheet=XLSX.utils.aoa_to_sheet([header]);
     let count=0;
     outer: for(const row of bookings){
@@ -350,7 +351,7 @@
         const valid=regular>0 && line.unit!=null && line.unit>=0 && line.unit<=regular;
         const diff=valid?regular-line.unit:null;
         values.push(line.numbers?.join(', ')||'',regular==null?'':money(regular),
-          valid?money(diff*line.quantity):'',valid?{t:'n',v:diff/regular,z:'0.00%'}:'',line.payment||row.payment);
+          valid?money(diff*line.quantity):'',valid?{t:'n',v:diff/regular,z:'0.00%'}:'',line.payment||row.payment,row.approvalStatus);
         XLSX.utils.sheet_add_aoa(sheet,[values],{origin:-1});
         if(++count===limit) break outer;
       }

@@ -23,16 +23,16 @@ def file(name, data):
 
 
 def samples(mixed):
-    one = [['예매번호','공연명','공연일','공연시간','예매자명','연락처','SMS수신여부','이메일주소','이메일수신여부','좌석수']]
-    two = [['좌석idx','공연명','공연일','공연시간','예매번호','관람자명','연락처','성별','나이','지역','티켓수','좌석등급','권종','구매가격']]
+    one = [['예매번호','공연명','공연일','공연시간','예매자명','연락처','SMS수신여부','이메일주소','이메일수신여부','좌석수','승인상태']]
+    two = [['좌석idx','공연명','공연일','공연시간','예매번호','관람자명','연락처','성별','나이','지역','티켓수','좌석등급','권종','구매가격','결제방법']]
     orders = [('A','032-000-0000','수신','봄'),('B','0320000000','수신거부','봄'),('C','+82 32 000 0000','수신','여름')]
     if mixed:
         orders += [('D','010-0000-0001','수신','봄'),('E','010-0000-0002','수신거부','봄'),('F','032-000-0001','미확인','봄')]
     for code, phone, consent, show in orders:
         session = [show, '2026-01-01', '14:00']
-        one.append([code,*session,code,phone,consent,'','',2 if code=='A' else 1])
+        one.append([code,*session,code,phone,consent,'','',2 if code=='A' else 1,'카드수기결제 \n ,  승인' if code=='A' else ''])
         for i in range(2 if code=='A' else 1):
-            two.append([code+str(i),*session,code,code,phone,'여',32,'인천',1,'R','할인' if i else '일반',8000 if i else 10000])
+            two.append([code+str(i),*session,code,code,phone,'여',32,'인천',1,'R','할인' if i else '일반',8000 if i else 10000,'신용카드'])
     return [sheet('seats',two),sheet('customers',one)]
 
 
@@ -65,6 +65,8 @@ def test(page, path):
     expect(f('#buyerDetailCount')).to_have_text('4행')
     expect(f('#buyerPreview tbody tr')).to_have_count(4)
     _,(roster,detail)=save('#buyerSave')
+    assert detail[0][-2:]==('결제수단','승인상태')
+    assert all(r[-2]=='신용카드' and (r[-1] or '')==('카드수기결제, 승인' if r[5]=='A' else '') for r in detail[1:])
     assert len(roster)==1 and len(detail)==5
     f('#buyerReset').click()
     f('#buyerInput').set_input_files(samples(True))
