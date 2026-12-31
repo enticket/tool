@@ -282,11 +282,11 @@
     });
     el('Table').hidden=!shows.length;
     el('Shows').replaceChildren();
-    for(const show of shows){
+    for(const [index,show] of shows.entries()){
       const tr=el('Shows').insertRow();
       const status=[show.missing1?'엑셀1 필요 '+show.missing1+'건':'',show.missing2?'엑셀2 필요 '+show.missing2+'건':'',
         show.errors?'대조 오류 '+show.errors+'건':'',show.priceErrors?'구매가격 누락 '+show.priceErrors+'건':''].filter(Boolean).join(' · ')||'일치';
-      for(const value of [(show.source+1)+'번',show.title,show.date+' '+show.time,show.count,status]) tr.insertCell().textContent=value;
+      for(const value of [index+1,show.title,show.date+' '+show.time,show.count,status]) tr.insertCell().textContent=value;
       // An Excel2-only row will be replaced by the booking file when it arrives.
       if(!show.count){
         for(let i=0;i<2;i++) tr.insertCell().textContent='—';
@@ -295,7 +295,7 @@
       const info=show.info;
       for(const field of ['공연장','장르']){
         const input=document.createElement('input');
-        input.setAttribute('aria-label',(show.source+1)+'번 '+show.title+' '+show.date+' '+show.time+' '+field);
+        input.setAttribute('aria-label',(index+1)+'번 '+show.title+' '+show.date+' '+show.time+' '+field);
         input.type='text';
         input.autocomplete='off';
         input.placeholder=field+' 입력';
@@ -436,13 +436,30 @@
     e.target.value='';
     add(batch);
   };
-  el('Drop').ondragover=e=>{e.preventDefault();el('Drop').classList.add('hover');};
-  el('Drop').ondragleave=()=>el('Drop').classList.remove('hover');
-  el('Drop').ondrop=e=>{
-    e.preventDefault();
-    el('Drop').classList.remove('hover');
-    add(Array.from(e.dataTransfer.files));
-  };
+  const {port1:dropPort,port2}=new MessageChannel();
+  parent.postMessage({buyerDropReady:true},'*',[port2]);
+  const making=()=>allowed() && !el('Work').hidden;
+  function dropFiles(batch){
+    if(!making()) return;
+    dropPort.postMessage('leave');
+    if(busy) return dropPort.postMessage('busy');
+    const excel=batch.filter(f=>f instanceof File && /\.xlsx?$/i.test(f.name));
+    if(!excel.length) return dropPort.postMessage('invalid');
+    add(excel);
+  }
+  dropPort.onmessage=event=>dropFiles(event.data);
+  for(const type of ['dragover','drop']) document.addEventListener(type,event=>{
+    if(!making() || !event.dataTransfer?.types.includes('Files')) return;
+    event.preventDefault();
+    if(type==='drop') dropFiles(Array.from(event.dataTransfer.files));
+    else{
+      event.dataTransfer.dropEffect=busy?'none':'copy';
+      dropPort.postMessage(busy?'busy':'over');
+    }
+  });
+  document.addEventListener('dragleave',event=>{
+    if(!event.relatedTarget) dropPort.postMessage('leave');
+  });
   el('Save').onclick=download;
   el('Reset').onclick=reset;
   

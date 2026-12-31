@@ -1,6 +1,7 @@
 """Only fictitious lines and bookings. Load the same sandboxed template and XLSX bytes as the app."""
 from pathlib import Path
 from io import BytesIO
+import base64
 import shutil
 import tempfile
 
@@ -69,7 +70,21 @@ def test(page, path):
     assert all(r[-2]=='신용카드' and (r[-1] or '')==('카드수기결제, 승인' if r[5]=='A' else '') for r in detail[1:])
     assert len(roster)==1 and len(detail)==5
     f('#buyerReset').click()
-    f('#buyerInput').set_input_files(samples(True))
+    # Drop a second batch over the table, outside the original upload area.
+    expect(f('#buyerTable th').first).to_have_text('번호')
+    f('#buyerInput').set_input_files(samples(True)[:1])
+    expect(f('#buyerShows tr')).to_have_count(2)
+    booking=samples(True)[1]
+    f('#buyerShows td').first.evaluate("""(target,data)=>{
+      const transfer=new DataTransfer();
+      const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+      transfer.items.add(new File([bytes],'customers.xlsx'));
+      for(const type of ['dragover','drop']){
+        const event=new DragEvent(type,{dataTransfer:transfer,bubbles:true,cancelable:true});
+        if(target.dispatchEvent(event)) throw Error('File drop not handled');
+      }
+    }""",base64.b64encode(booking['buffer']).decode())
+    expect(f('#buyerShows tr td:first-child')).to_have_text(['1','2'])
     expect(f('#buyerSave')).to_be_enabled()
     data,(roster,detail)=save('#buyerSave')
     assert {r[2] for r in roster[1:]}=={'D','E','F'}
