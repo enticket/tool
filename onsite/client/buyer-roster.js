@@ -131,7 +131,13 @@
     }
     for(const group of groups.values()){
       const b=group.booking, seats=[...group.seats.values()], first=seats[0];
-      const {date,time,title}=b||first;
+      const {date,time,title:originalTitle}=b||first;
+      // Excel1 may split a UTF-8 character immediately before its truncation marker.
+      const prefix=b && norm(originalTitle).match(/^([^\uFFFD]+)\uFFFD(?:\.{2,}|…+)$/)?.[1];
+      const full=prefix && first && norm(first.title);
+      const restore=full && full.startsWith(prefix) && full.length>prefix.length &&
+        !/\uFFFD|\.{2,}$|…$/.test(full) && seats.every(s=>norm(s.title)===full);
+      const title=restore?first.title:originalTitle;
       const source=group.source;
       const venue=b?.venue||first?.venue||'';
       const session=key(date,time,norm(title));
@@ -139,7 +145,7 @@
       const k=key(source,session,norm(venue));
       if(!shows.has(k)){
         const metadata=files[source].metadata;
-        const fieldKey=key(session,norm(venue));
+        const fieldKey=key(key(date,time,norm(originalTitle)),norm(venue));
         if(!metadata.has(fieldKey)) metadata.set(fieldKey,{공연장:venue,장르:b?.genre||first?.genre||''});
         shows.set(k,{session,source,date,time,title,info:metadata.get(fieldKey),count:0,missing1:0,missing2:0,errors:0,priceErrors:0});
       }
@@ -149,7 +155,7 @@
       }
       if(!b){show.missing1++; missing1++; continue;}
       if(!first){show.missing2++; missing2++;}
-      const mismatch=first && (seats.some(s=>!matchesTitle(b.title,s.title) ||
+      const mismatch=first && (seats.some(s=>!matchesTitle(title,s.title) ||
         (s.venue && norm(s.venue)!==norm(venue)) || (s.account && b.account && s.account!==b.account)) || b.seats!==seats.reduce((sum,s)=>sum+s.quantity,0));
       if(mismatch){show.errors++; conflicts++;}
       const phone=phoneKey(b.phone);
@@ -160,7 +166,7 @@
       const lines=detailLines(b,mismatch?[]:seats);
       const priceError=!!first && !mismatch && lines.some(line=>line.amount==null);
       if(priceError) show.priceErrors++;
-      bookings.push({...b,booked:b.booked||(!mismatch && first?.booked)||'',
+      bookings.push({...b,title,booked:b.booked||(!mismatch && first?.booked)||'',
         approved:b.approved||(!mismatch && first?.approved)||'',show,lines,phoneKey:phone,
         gender:verified?first.gender:'',age:verified?first.age:'',region:verified?first.region:''});
       show.count++;
