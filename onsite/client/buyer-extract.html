@@ -1,0 +1,105 @@
+<section id="extractWork" class="workflow-enter" aria-label="맞춤 데이터 추출" hidden>
+  <label class="drop" id="extractDrop" tabindex="0" role="button">
+    <div class="drop-ico"><svg class="ico ico--lg"><use href="#i-folder"/></svg></div>
+    <div class="big">통합 명단 엑셀 넣기</div>
+    <input type="file" multiple accept=".xlsx" id="extractInput">
+  </label>
+  <div class="btn-row extract-tools">
+    <button class="btn ghost sm" id="extractCurrent" disabled>방금 만든 명단 추가</button>
+    <details id="extractFileList" hidden><summary id="extractSource"></summary><div id="extractFiles"></div></details>
+  </div>
+  <div id="extractNotice" class="ig-hint" role="alert"></div>
+  <div id="extractFilters">
+    <section class="ig-card">
+      <div class="ig-card-head"><h3>공연 조건</h3><button class="btn ghost sm" id="extractClear">조건 초기화</button></div>
+      <div class="ig-card-body extract-grid" id="extractChoices">
+        <fieldset class="ig-field date-range"><legend>공연일</legend><div class="range">
+          <input type="date" id="exStart" aria-label="공연 시작일"><span>~</span><input type="date" id="exEnd" aria-label="공연 종료일">
+        </div></fieldset>
+      </div>
+    </section>
+    <section class="ig-card">
+      <div class="ig-card-head"><h3>예매자 조건</h3></div>
+      <div class="ig-card-body extract-grid">
+        <label class="ig-field">지역<input type="text" id="exRegion" list="exRegions" placeholder="전체" autocomplete="off"><datalist id="exRegions"></datalist></label>
+        <label class="ig-field">성별<select id="exSex"><option value="">전체</option><option>여</option><option>남</option><option>미확인</option></select></label>
+        <fieldset class="ig-field"><legend>연령</legend><div class="range">
+          <input type="number" id="exMinAge" min="0" placeholder="최소" aria-label="최소 연령"><span>~</span><input type="number" id="exMaxAge" min="0" placeholder="최대" aria-label="최대 연령">
+        </div></fieldset>
+        <label class="ig-field"><span id="exSmsLabel">SMS 수신 여부</span><select id="exSms"><option value="yes">수신 동의만</option><option value="">전체</option><option value="no">수신거부</option><option value="unknown">확인 필요</option><option value="na" hidden disabled>해당 없음</option></select></label>
+      </div>
+    </section>
+    <details class="ig-card" id="extractAdvanced">
+      <summary class="ig-card-head"><h3>상세 조건</h3><span class="ig-hint" id="exActive"></span></summary>
+      <div class="ig-card-body ig-fields workflow-enter">
+        <div class="extract-grid" id="extractExtras">
+          <label class="ig-field">현장예매<select id="exOnsite">
+            <option value="exclude">현장예매 제외</option>
+            <option value="include">전체 (현장예매 포함)</option>
+            <option value="only">현장예매만</option>
+          </select></label>
+        </div>
+        <div class="extract-grid">
+          <fieldset class="ig-field date-range" id="exDateRange">
+            <legend><span id="exDateLabel">예매일</span><span id="exDateChoice" hidden>
+              <label><input type="radio" name="dateField" id="exBooked" checked> 예매일</label>
+              <label><input type="radio" name="dateField" id="exApproved"> 승인일</label>
+            </span></legend>
+            <div class="range">
+            <input type="date" id="exBookedStart" aria-label="예매 시작일"><span>~</span><input type="date" id="exBookedEnd" aria-label="예매 종료일">
+          </div></fieldset>
+          <label class="ig-field">유료·무료<select id="exPaid"><option value="">전체</option><option value="paid">유료 좌석만</option><option value="free">무료 좌석만</option></select></label>
+          <fieldset class="ig-field"><legend>할인율 (%)</legend><div class="range">
+            <input type="number" id="exMinDiscount" min="0" max="100" step="0.01" placeholder="최소" aria-label="최소 할인율"><span>~</span><input type="number" id="exMaxDiscount" min="0" max="100" step="0.01" placeholder="최대" aria-label="최대 할인율">
+          </div></fieldset>
+          <label class="ig-field">연락처 중복 제거<select id="exScope"><option value="all">전체 연락처 기준</option><option value="venue">공연장별</option><option value="show">공연장·공연별</option><option value="session">회차별</option><option value="booking">제거 안 함 · 예매번호별</option><option value="line">제거 안 함 · 상세 행별</option></select></label>
+          <label class="ig-field">최소 예매 건수<input type="number" min="1" id="exOrders" placeholder="제한 없음"></label>
+          <label class="ig-field">최소 공연 수<input type="number" min="1" id="exShows" placeholder="제한 없음"></label>
+          <fieldset class="ig-field"><legend>합산 좌석수</legend><div class="range">
+            <input type="number" id="exMinSeats" min="0" placeholder="최소" aria-label="최소 좌석수"><span>~</span><input type="number" id="exMaxSeats" min="0" placeholder="최대" aria-label="최대 좌석수">
+          </div></fieldset>
+          <label class="ig-field extract-wide">구매금액 집계 범위<select id="exAmountScope"><option value="matched">조건에 맞는 내역</option><option value="contact">예매자 전체 내역 · 연락처별</option></select></label>
+          <fieldset class="ig-field extract-wide"><legend>합산 구매금액 (원)</legend><div class="range">
+            <input type="number" id="exMinMoney" min="0" placeholder="최소" aria-label="최소 구매금액"><span>~</span><input type="number" id="exMaxMoney" min="0" placeholder="최대" aria-label="최대 구매금액">
+          </div></fieldset>
+        </div>
+      </div>
+    </details>
+  </div>
+  <section class="ig-card" id="extractColumns">
+    <div class="ig-card-head">
+      <h3>다운로드 항목</h3>
+      <div class="btn-row extract-presets">
+        <button class="btn ghost sm" id="extractMinimal">문자 발송용</button>
+        <button class="btn ghost sm" id="extractAnalysis">예매자 분석용</button>
+        <button class="btn ghost sm" id="extractCustom" aria-expanded="false" aria-controls="extractEditor">직접 설정</button>
+      </div>
+    </div>
+    <div id="extractEditor" class="workflow-enter" hidden>
+      <div class="btn-row">
+        <button class="btn ghost sm" id="extractAll">전체 선택</button>
+        <button class="btn ghost sm" id="extractNone">선택 해제</button>
+      </div>
+      <div class="ig-card-body" id="extractFields"></div>
+    </div>
+  </section>
+  <section class="ig-card workflow-enter" id="extractResult" hidden>
+    <div class="ig-card-head"><h3>추출 결과</h3><span id="extractCount" role="status" class="ig-hint"></span></div>
+    <div class="ig-card-body ig-fields">
+      <dl id="extractStats">
+        <div><dt>예매자 수 (연락처)</dt><dd id="exPeople"></dd></div>
+        <div><dt>예매 건수</dt><dd id="exBookings"></dd></div>
+        <div><dt>좌석수</dt><dd id="exSeats"></dd></div>
+        <div><dt id="exAmountLabel">구매금액</dt><dd id="exAmount"></dd></div>
+      </dl>
+      <p id="exMissing" class="ig-hint"></p>
+      <div class="table-scroll" id="extractPreview" tabindex="0" hidden><table aria-label="맞춤 명단 미리보기"></table></div>
+      <p class="ig-hint" id="extractHint" role="status"></p>
+      <div class="btn-row">
+        <button id="extractSave" class="btn" disabled>맞춤 엑셀 다운로드</button>
+      </div>
+    </div>
+  </section>
+  <div class="ig-footer"><button class="btn ghost sm" id="extractReset">명단 비우기</button></div>
+</section>
+
