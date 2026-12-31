@@ -1,0 +1,31 @@
+name: Verify and archive the public Enticket release
+on:
+  push:
+    branches: ['recovery/cloudflare-de97149']
+    paths: ['recovery/recover.py', '.github/workflows/recover-enticket-public.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/recovery/cloudflare-de97149' && github.repository == 'enticket/tool'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch anonymous static files and verify release digest
+        run: python3 recovery/recover.py
+      - name: Save a download of the verified files
+        uses: actions/upload-artifact@v4
+        with:
+          name: enticket-static-de97149
+          path: recovery/snapshot/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve public files on the recovery branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --force -- recovery/snapshot/
+          git diff --cached --quiet && exit 0
+          git commit -m 'Archive verified public Enticket assets from production de97149'
+          git push origin HEAD:refs/heads/recovery/cloudflare-de97149
