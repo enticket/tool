@@ -107,11 +107,20 @@ def recover(target):
         print('Check template boundaries manually:', str(exc))
     paths = set(re.findall(r'\bassets/[A-Za-z0-9_./@+-]+\.(?:woff2?|ttf|otf|js|css|png|webp|jpe?g|svg|ico|txt|json)\b', html, re.I))
     paths.update(('assets/weekly/OFL.txt', 'assets/vendor/sheetjs/xlsx-0.20.3.min.js'))
+    # These filenames are combined at runtime with the magazine base URL.
+    paths.update('assets/magazine/' + name for name in re.findall(
+        r"""['"]((?:Paperlogy|Pretendard)[A-Za-z0-9_-]*\.(?:woff2|txt))['"]""", html))
     for path in sorted(paths):
         if any(part in ('', '.', '..') or part.startswith('.') for part in path.split('/')):
             continue
         try:
             data = fetch(path)
+            if path.endswith('.woff2') and not data.startswith(b'wOF2'):
+                raise ValueError('invalid font: ' + path)
+            if path.endswith('xlsx-0.20.3.min.js'):
+                sri = base64.b64encode(hashlib.sha384(data).digest()).decode()
+                if 'sha384-' + sri not in html:
+                    raise ValueError('SheetJS integrity mismatch')
             save(target / 'public' / path, data)
             print('Saved', path, len(data))
         except RuntimeError as exc:
@@ -124,10 +133,17 @@ def recover(target):
 
 
 if __name__ == '__main__':
-    if OUTPUT.exists():
-        raise SystemExit('Snapshot already exists. Preserve it and run in an empty directory.')
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:
         target = Path(folder) / 'verified'
         recover(target)
-        target.rename(OUTPUT)
+        if OUTPUT.exists():
+            # Keep the first snapshot intact if production has changed.
+            for old in OUTPUT.rglob('*'):
+                if old.is_file() and old != OUTPUT / 'manifest.json':
+                    new = target / old.relative_to(OUTPUT)
+                    if not new.is_file() or new.read_bytes() != old.read_bytes():
+                        raise SystemExit('Refusing to replace existing snapshot: ' + old.name)
+            shutil.copytree(target, OUTPUT, dirs_exist_ok=True)
+        else:
+            target.rename(OUTPUT)
     shutil.make_archive(str(ROOT / 'enticket-static-de97149'), 'zip', OUTPUT)
