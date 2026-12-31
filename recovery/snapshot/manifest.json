@@ -4,6 +4,14 @@
   "scope": "public client bundle only",
   "unavailable": [],
   "client_roundtrip": true,
+  "headers_observed": [
+    "Content-Security-Policy",
+    "X-Content-Type-Options",
+    "Referrer-Policy",
+    "X-Frame-Options",
+    "Strict-Transport-Security",
+    "Permissions-Policy"
+  ],
   "files": {
     "client/buyer-extract.html": "de27240fcf769d413ff01660d7b41c1664cf7f490d1e954963baf87130dc9ea7",
     "client/buyer-extract.js": "d2b03d53c70f44cdab4eebe33a06cdc0cd6fadc64a5ae3aae83edb71fc4e1b16",
@@ -21,6 +29,7 @@
     "client/part-12.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "client/shared.js": "9433c4b08761751fd708bba8fe701553f08ef67c249c9d89e0e45d55203e092c",
     "client/tail.txt": "e12a8e5345218bc25aca78e725b8110f3d29ef620e413e1562599386a3ba5880",
+    "public/_headers": "6d72dd20d36ac466fabd537f6c9678d61c1bcecd50a3b05ce6c8c49c62f46e75",
     "public/assets/magazine/Paperlogy-4Regular.woff2": "4b2e0fda1132919826d68682f13868f217cc26fafc073c390cfc06ab9073b7ed",
     "public/assets/magazine/Paperlogy-7Bold.woff2": "39daa190bc0ccaa7dfe8bb55716953fc56acdad812da6701a6e31a4a051173af",
     "public/assets/magazine/Paperlogy-8ExtraBold.woff2": "5047db061c39ec5ed5c9d0b71c7aaad4b9547ed15ce48d1cd74090169f132bc0",
@@ -36,6 +45,7 @@
     "public/assets/weekly/OFL.txt": "8eb1c1019fe7fe6d0b6e7d7bbbba1d9cbdd969d8c5f26455708f6cfb8a77284c",
     "public/assets/weekly/enticket-instagram-profile.jpg": "eb3bf43fd34e68f96d4baecded513614b15d325a798d9d9c2fd27a5f38439fd6",
     "public/assets/weekly/paper-grain.png": "65b71143ebb0ec435bccb48775a1cb79eb0dc50156997183a4cd228b6a21bb86",
-    "public/index.html": "60a744b7bcb438ad79539325aea0f0aea4ca13349985690862b0ebc701fddd60"
+    "public/index.html": "60a744b7bcb438ad79539325aea0f0aea4ca13349985690862b0ebc701fddd60",
+    "rebuild.py": "b298b486746835249a85d04e4f1cef61dd89baa36b4fca38827b1ef2f54e55d2"
   }
 }
