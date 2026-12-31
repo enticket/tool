@@ -1,0 +1,40 @@
+<div id="buyerLoadError" role="alert">엑셀 도구를 불러오는 중입니다. 이 화면이 계속 보이면 새로고침해 주세요.</div>
+<main id="buyerApp" hidden>
+  <section id="buyerWork" class="workflow-enter" aria-label="통합 명단 제작">
+    <label class="drop" id="buyerDrop" tabindex="0" role="button">
+      <div class="drop-ico"><svg class="ico ico--lg"><use href="#i-folder"/></svg></div>
+      <div class="big">엑셀1과 엑셀2 파일 넣기</div>
+      <input type="file" id="buyerInput" accept=".xls,.xlsx" multiple>
+    </label>
+    <div class="connector" id="buyerConnector" hidden></div>
+    <section class="ig-card workflow-enter" id="buyerReview" hidden>
+      <div class="ig-card-head">
+        <h3>공연별 대조</h3><span id="buyerStatus" role="status" class="ig-hint"></span>
+      </div>
+      <div class="ig-card-body">
+        <p id="buyerNotice" class="ig-hint" role="status"></p>
+        <p id="buyerVenueHint" class="ig-hint" hidden>공연장이 비어 있으면 파일 간 중복을 제거하지 않습니다.</p>
+        <div class="table-scroll" id="buyerTable" hidden>
+          <table aria-label="공연별 대조 결과">
+            <thead><tr><th>파일</th><th>공연명</th><th>공연 일시</th><th>예매 건수</th><th>대조 결과</th><th>공연장</th><th>장르</th></tr></thead>
+            <tbody id="buyerShows"></tbody>
+          </table>
+        </div>
+        <details id="buyerFiles" hidden><summary>파일별 처리 결과</summary><div id="buyerList"></div></details>
+        <div id="buyerOutput" class="ig-fields" hidden>
+          <div id="buyerCounts" role="group" aria-label="시트 미리보기">
+            <button type="button" aria-pressed="true" data-preview="roster">예매자 명단 <strong id="buyerRosterCount"></strong></button>
+            <button type="button" aria-pressed="false" data-preview="detail">예매 상세 내역 <strong id="buyerDetailCount"></strong></button>
+          </div>
+          <div class="table-scroll" id="buyerPreview" tabindex="0"><table></table></div>
+          <p class="ig-hint" id="buyerLimit"></p>
+          <div class="btn-row">
+            <button class="btn" id="buyerSave" disabled>통합 엑셀 다운로드</button>
+            <button class="btn ghost" id="buyerUse" disabled>바로 맞춤 추출</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="ig-footer"><button class="btn ghost sm" id="buyerReset" title="두 화면의 명단과 조건을 모두 비웁니다">초기화</button></div>
+  </section>
+  

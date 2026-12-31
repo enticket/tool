@@ -1,0 +1,1 @@
+</style><svg hidden><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 8V6a2 2 0 0 1 2-2h3.9l2 2H19a2 2 0 0 1 2 2v1"/><path d="M3.4 9h17.3a1 1 0 0 1 .97 1.26l-2.06 7.5A2 2 0 0 1 17.68 19H5.4a2 2 0 0 1-2-2Z"/></symbol></svg>
