@@ -23,7 +23,7 @@ def file(name, data):
     return {'name':name+'.xlsx', 'mimeType':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'buffer':data}
 
 
-def samples(mixed):
+def samples(mixed, clipped=False):
     one = [['예매번호','공연명','공연일','공연시간','예매자명','연락처','SMS수신여부','이메일주소','이메일수신여부','좌석수','승인상태']]
     two = [['좌석idx','공연명','공연일','공연시간','예매번호','관람자명','연락처','성별','나이','지역','티켓수','좌석등급','권종','구매가격','결제방법']]
     orders = [('A','032-000-0000','수신','봄'),('B','0320000000','수신거부','봄'),('C','+82 32 000 0000','수신','여름')]
@@ -31,7 +31,11 @@ def samples(mixed):
         orders += [('D','010-0000-0001','수신','봄'),('E','010-0000-0002','수신거부','봄'),('F','032-000-0001','미확인','봄')]
     for code, phone, consent, show in orders:
         session = [show, '2026-01-01', '14:00']
+        if clipped:
+            session[0] = show + ' 공연 - 특별편'
         one.append([code,*session,code,phone,consent,'','',2 if code=='A' else 1,'카드수기결제 \n ,  승인' if code=='A' else ''])
+        if clipped:
+            one[-1][1] = show + ' 공연' + {'A':'..','B':'…','C':'�..'}.get(code,'...')
         for i in range(2 if code=='A' else 1):
             two.append([code+str(i),*session,code,code,phone,'여',32,'인천',1,'R','할인' if i else '일반',8000 if i else 10000,'신용카드'])
     return [sheet('seats',two),sheet('customers',one)]
@@ -60,6 +64,12 @@ def test(page, path):
     def mode(value):
         f('#exOnsite').select_option(value)
     expect(f('#buyerWork')).to_be_visible()
+    f('#buyerInput').set_input_files(samples(True, clipped=True))
+    expect(f('#buyerSave')).to_be_enabled()
+    _,(roster,detail)=save('#buyerSave')
+    assert len(roster)==4 and all(r[7]=='봄 공연 - 특별편' for r in roster[1:])
+    assert len(detail)==8 and all(r[2]==('여름' if r[5]=='C' else '봄')+' 공연 - 특별편' for r in detail[1:])
+    f('#buyerReset').click()
     f('#buyerInput').set_input_files(samples(False))
     expect(f('#buyerSave')).to_be_enabled()
     expect(f('#buyerRosterCount')).to_have_text('0행')

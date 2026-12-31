@@ -133,7 +133,7 @@
       const b=group.booking, seats=[...group.seats.values()], first=seats[0];
       const {date,time,title:originalTitle}=b||first;
       // Excel1 may split a UTF-8 character immediately before its truncation marker.
-      const prefix=b && norm(originalTitle).match(/^([^\uFFFD]+)\uFFFD(?:\.{2,}|…+)$/)?.[1];
+      const prefix=b && norm(originalTitle).match(/^([^\uFFFD]+?)\uFFFD?(?:\.{2,}|…+)$/)?.[1];
       const full=prefix && first && norm(first.title);
       const restore=full && full.startsWith(prefix) && full.length>prefix.length &&
         !/\uFFFD|\.{2,}$|…$/.test(full) && seats.every(s=>norm(s.title)===full);
