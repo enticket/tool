@@ -152,12 +152,13 @@ if __name__ == '__main__':
         recover(target)
         subprocess.run([sys.executable, str(target / 'rebuild.py')], check=True)
         if shutil.which('node'):
-            for name in ('buyer-roster.js','buyer-extract.js'):
-                # Syntax check only; do not run the code. Roster is an open closure.
-                piece = (target / 'client' / name).read_bytes()
-                if name == 'buyer-roster.js':
-                    piece += (target / 'client/frame-end.js').read_bytes()
-                subprocess.run(['node','--check'], input=piece, check=True)
+            # Validate the complete script including the shared opening guard.
+            html = (target / 'public/index.html').read_bytes()
+            marker = html.index(b'<!-- BUYER_LIBRARY -->')
+            first = html.index(b'<script>', marker) + len(b'<script>')
+            last = html.index(b'</script>', first)
+            subprocess.run(['node','--check'], input=html[first:last], check=True)
+            print('Verified complete buyer script syntax')
         if OUTPUT.exists():
             # Keep the first snapshot intact if production has changed.
             for old in OUTPUT.rglob('*'):
