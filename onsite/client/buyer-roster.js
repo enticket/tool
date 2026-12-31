@@ -82,6 +82,16 @@
     return {isBooking,rows,invalid};
   }
 
+  function accountMismatch(booking,seats,phone){
+    const id=booking.account;
+    if(!id || !seats.some(s=>s.account && s.account!==id)) return false;
+    // Only accept a clipped Excel1 ID when every seat confirms the same identity.
+    const prefix=id.match(/^([^\uFFFD]+?)(?:\.{2,}|…+)$/)?.[1];
+    const full=seats[0].account;
+    return !prefix || !full.startsWith(prefix) || full.length<=prefix.length ||
+      /\uFFFD|\.{2,}$|…$/.test(full) || !phone || !booking.name ||
+      seats.some(s=>s.account!==full || phoneKey(s.phone)!==phone || norm(s.name)!==norm(booking.name));
+  }
   function matchesTitle(a,b){
     const x=norm(a),y=norm(b);
     const prefix=s=>s.replace(/(?:\.{2,}|…+)$/,'');
@@ -155,10 +165,10 @@
       }
       if(!b){show.missing1++; missing1++; continue;}
       if(!first){show.missing2++; missing2++;}
-      const mismatch=first && (seats.some(s=>!matchesTitle(title,s.title) ||
-        (s.venue && norm(s.venue)!==norm(venue)) || (s.account && b.account && s.account!==b.account)) || b.seats!==seats.reduce((sum,s)=>sum+s.quantity,0));
-      if(mismatch){show.errors++; conflicts++;}
       const phone=phoneKey(b.phone);
+      const mismatch=first && (accountMismatch(b,seats,phone) || seats.some(s=>!matchesTitle(title,s.title) ||
+        (s.venue && norm(s.venue)!==norm(venue))) || b.seats!==seats.reduce((sum,s)=>sum+s.quantity,0));
+      if(mismatch){show.errors++; conflicts++;}
       const verified=first && !mismatch && b.name && phone && seats.every(s=>
         norm(s.name)===norm(b.name) && phoneKey(s.phone)===phone &&
         s.gender===first.gender && s.age===first.age && s.region===first.region);

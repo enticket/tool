@@ -38,6 +38,11 @@ def samples(mixed, clipped=False):
             one[-1][1] = show + ' 공연' + {'A':'..','B':'…','C':'�..'}.get(code,'...')
         for i in range(2 if code=='A' else 1):
             two.append([code+str(i),*session,code,code,phone,'여',32,'인천',1,'R','할인' if i else '일반',8000 if i else 10000,'신용카드'])
+    if clipped:
+        for rows in (one,two):
+            rows[0].append('아이디')
+            for row in rows[1:]:
+                row.append('customer@example.lon..' if rows is one else 'customer@example.longdomain')
     return [sheet('seats',two),sheet('customers',one)]
 
 
@@ -67,6 +72,7 @@ def test(page, path):
     f('#buyerInput').set_input_files(samples(True, clipped=True))
     expect(f('#buyerSave')).to_be_enabled()
     _,(roster,detail)=save('#buyerSave')
+    expect(f('#buyerWork')).not_to_contain_text('대조 오류')
     assert len(roster)==4 and all(r[7]=='봄 공연 - 특별편' for r in roster[1:])
     assert len(detail)==8 and all(r[2]==('여름' if r[5]=='C' else '봄')+' 공연 - 특별편' for r in detail[1:])
     f('#buyerReset').click()
