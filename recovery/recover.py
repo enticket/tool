@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
@@ -23,7 +25,7 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def fetch(path, expected=None):
+def fetch(path, expected=None, headers=None):
     # No cookies, credentials or API endpoints. Never execute a downloaded file.
     opener = build_opener(NoRedirect)
     errors = []
@@ -40,6 +42,12 @@ def fetch(path, expected=None):
                 if path and (response.headers.get_content_type() == 'text/html'
                              or data.lstrip().lower().startswith((b'<!doctype html', b'<html'))):
                     raise ValueError('got fallback HTML')
+                if headers is not None:
+                    for name in ('Content-Security-Policy','X-Content-Type-Options','Referrer-Policy',
+                                 'X-Frame-Options','Strict-Transport-Security','Permissions-Policy'):
+                        value = response.headers.get(name)
+                        if value and value.isascii() and value.isprintable() and 'nonce-' not in value.lower():
+                            headers[name] = value
                 return data
         except (OSError, ValueError) as exc:
             errors.append(str(exc))
@@ -93,10 +101,14 @@ def split_buyer(html, dest):
 
 
 def recover(target):
-    index = fetch('', EXPECTED)
+    headers = {}
+    index = fetch('', EXPECTED, headers)
     html = index.decode('utf-8')
     save(target / 'public/index.html', index)
     print('Verified index SHA-256', sha256(index))
+    if 'Content-Security-Policy' in headers:
+        save(target / 'public/_headers', '/*\n' + ''.join(
+            '  ' + name + ': ' + value + '\n' for name, value in headers.items()))
     report = {'release': 'de97149', 'index_sha256': EXPECTED,
               'scope': 'public client bundle only', 'unavailable': []}
     try:
@@ -126,6 +138,8 @@ def recover(target):
         except RuntimeError as exc:
             report['unavailable'].append(path)
             print('Unavailable', str(exc))
+    save(target / 'rebuild.py', (ROOT / 'rebuild.py').read_bytes())
+    report['headers_observed'] = list(headers)
     report['files'] = {p.relative_to(target).as_posix(): sha256(p.read_bytes())
                        for p in sorted(target.rglob('*')) if p.is_file()}
     save(target / 'manifest.json', json.dumps(report, indent=2))
@@ -136,6 +150,14 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:
         target = Path(folder) / 'verified'
         recover(target)
+        subprocess.run([sys.executable, str(target / 'rebuild.py')], check=True)
+        if shutil.which('node'):
+            for name in ('buyer-roster.js','buyer-extract.js'):
+                # Syntax check only; do not run the code. Roster is an open closure.
+                piece = (target / 'client' / name).read_bytes()
+                if name == 'buyer-roster.js':
+                    piece += (target / 'client/frame-end.js').read_bytes()
+                subprocess.run(['node','--check'], input=piece, check=True)
         if OUTPUT.exists():
             # Keep the first snapshot intact if production has changed.
             for old in OUTPUT.rglob('*'):
