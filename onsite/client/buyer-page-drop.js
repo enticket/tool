@@ -2,10 +2,19 @@
   // to a window by wildcard origin, or reuse a channel after logout.
   let dropFrame,dropPort,dropTimer;
   const dropHint=document.createElement('div');
-  dropHint.style.cssText='position:fixed;inset:12px;z-index:9999;pointer-events:none;border:3px dashed #12685d;border-radius:14px;background:#147d7012';
-  const badge=document.createElement('div');
-  badge.style.cssText='width:fit-content;max-width:90%;margin:30px auto;padding:14px 22px;border-radius:12px;background:#12584f;color:white;font-weight:bold';
-  dropHint.append(badge);
+  dropHint.setAttribute('role','status');
+  dropHint.style.cssText=[
+    'position:fixed','top:18px','right:20px','z-index:9999','pointer-events:none',
+    'display:flex','align-items:center','gap:10px','max-width:calc(100vw - 40px)',
+    'padding:9px 15px 9px 10px','background:white','border:1px solid #ddd3fa',
+    'border-radius:14px','box-shadow:0 4px 18px #39207418','color:#462781',
+    'font-size:14px','font-weight:600','line-height:1.5'
+  ].join(';');
+  const mark=document.createElement('span');
+  mark.style.cssText='display:grid;place-items:center;background:#f1ecff;color:#693cc3;width:30px;height:30px;flex:none;border-radius:9px';
+  mark.innerHTML='<svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>';
+  const badge=document.createElement('span');
+  dropHint.append(mark,badge);
   function clearDrop(){
     clearTimeout(dropTimer);
     dropHint.remove();
@@ -20,10 +29,10 @@
       dropFrame && dropFrame===host.querySelector('iframe');
   }
   function hintDrop(text){
-    clearDrop();
-    if(!canDrop()) return;
-    badge.textContent=text;
-    document.body.append(dropHint);
+    if(!canDrop()) return clearDrop();
+    clearTimeout(dropTimer);
+    if(badge.textContent!==text) badge.textContent=text;
+    if(!dropHint.isConnected) document.body.append(dropHint);
     dropTimer=setTimeout(clearDrop,1500);
   }
   window.addEventListener('message',event=>{
@@ -35,7 +44,7 @@
     dropPort=event.ports[0];
     dropPort.onmessage=({data})=>{
       if(data==='leave') clearDrop();
-      if(data==='over') hintDrop('여기에 엑셀 파일을 놓아 추가하세요');
+      if(data==='over') hintDrop('놓으면 엑셀이 추가됩니다');
       if(data==='invalid') hintDrop('엑셀 파일(.xls, .xlsx)만 추가할 수 있습니다');
       if(data==='busy') hintDrop('파일을 읽는 중입니다. 잠시 후 다시 놓아 주세요');
     };
@@ -46,7 +55,7 @@
     if(!canDrop()) return;
     if(type==='dragover'){
       event.dataTransfer.dropEffect='copy';
-      hintDrop('여기에 엑셀 파일을 놓아 추가하세요');
+      hintDrop('놓으면 엑셀이 추가됩니다');
     }else{
       clearDrop();
       dropPort.postMessage(Array.from(event.dataTransfer.files).filter(f=>/\.xlsx?$/i.test(f.name)));
